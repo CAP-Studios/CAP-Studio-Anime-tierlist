@@ -1,502 +1,654 @@
 <!DOCTYPE html>
-<html lang="de" class="dark">
+<html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CAP Studios Anime Tier List</title>
+  <title>CAP Studios Tier List</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #050811;
-      --panel: rgba(13, 20, 38, 0.72);
-      --panel-2: rgba(20, 30, 54, 0.86);
-      --border: rgba(148, 163, 184, 0.14);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.15);
+      color-scheme: dark;
     }
-    * { box-sizing: border-box; }
-    html, body {
+    * {
+      box-sizing: border-box;
+    }
+    body {
       margin: 0;
-      padding: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(1100px 480px at 50% -10%, rgba(56, 189, 248, 0.16), transparent 62%),
-        radial-gradient(620px 360px at 8% 12%, rgba(2, 132, 199, 0.11), transparent 60%),
-        var(--bg);
-      color: var(--text);
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      letter-spacing: -0.01em;
-      overflow-x: hidden;
+        radial-gradient(ellipse 75% 45% at 15% -8%, rgba(56, 189, 248, 0.24), transparent 60%),
+        radial-gradient(ellipse 65% 42% at 88% 4%, rgba(168, 85, 247, 0.16), transparent 58%),
+        radial-gradient(ellipse 70% 50% at 50% 115%, rgba(14, 165, 233, 0.14), transparent 62%),
+        #040711;
+      color: #f8fafc;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 15%, black 15%, transparent 80%);
+      z-index: -1;
+    }
+    /* Feine Scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.6);
+    }
+    .glass-panel {
+      position: relative;
+      background: linear-gradient(165deg, rgba(16, 25, 46, 0.86), rgba(8, 13, 25, 0.92));
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow:
+        0 24px 60px -28px rgba(0, 0, 0, 0.92),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(22px);
     }
     .tier-row {
       display: flex;
-      flex-direction: column;
-      background: var(--panel);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
+      min-height: 144px;
+      border: 1px solid rgba(148, 163, 184, 0.13);
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      background: linear-gradient(90deg, rgba(7, 11, 22, 0.98), rgba(15, 23, 42, 0.78));
+      box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.95);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
     }
     .tier-row:hover {
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-    @media (min-width: 640px) {
-      .tier-row { flex-direction: row; }
+      border-color: rgba(125, 211, 252, 0.28);
+      box-shadow: 0 16px 34px -18px rgba(2, 132, 199, 0.25);
     }
     .tier-label {
+      width: 104px;
+      min-width: 104px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 8px 14px;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
       font-weight: 900;
+      font-size: 1.3rem;
+      letter-spacing: -0.025em;
       color: #050811;
-      box-shadow: inset -1px 0 0 rgba(5, 8, 17, 0.14);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+      box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      cursor: pointer;
+      user-select: none;
+      line-height: 1.1;
+      word-break: break-word;
+      transition: filter 0.16s ease, letter-spacing 0.16s ease;
     }
-    @media (min-width: 640px) {
-      .tier-label {
-        width: 80px;
-        flex-shrink: 0;
-        flex-direction: column;
-        justify-content: center;
-        padding: 8px;
-      }
+    .tier-label:hover {
+      filter: brightness(1.1);
+      letter-spacing: 0.01em;
     }
     .tier-dropzone {
       flex: 1;
-      min-height: 70px;
-      padding: 8px 10px;
       display: flex;
       flex-wrap: wrap;
       align-content: flex-start;
-      gap: 8px;
-      transition: background-color 0.16s ease, outline-color 0.16s ease;
+      gap: 10px;
+      padding: 10px;
+      min-height: 144px;
+      transition: background 0.16s ease;
     }
-    .tier-dropzone.drag-over {
-      background: var(--accent-soft);
-      outline: 1.5px dashed var(--accent);
-      outline-offset: -5px;
+    .tier-dropzone.drag-over,
+    .pool-dropzone.drag-over {
+      background: rgba(56, 189, 248, 0.15);
+      outline: 2px dashed rgba(56, 189, 248, 0.78);
+      outline-offset: -4px;
+    }
+    .anime-card.drop-before {
+      box-shadow: -4px 0 0 0 #38bdf8, 0 14px 28px -10px rgba(2, 132, 199, 0.6);
+    }
+    .anime-card.drop-after {
+      box-shadow: 4px 0 0 0 #38bdf8, 0 14px 28px -10px rgba(2, 132, 199, 0.6);
+    }
+    .pool-dropzone {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 12px;
+      min-height: 176px;
+      padding: 14px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(4, 7, 17, 0.78), rgba(8, 13, 25, 0.65));
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      box-shadow: inset 0 2px 18px rgba(0, 0, 0, 0.52);
     }
     .anime-card {
-      width: 96px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      position: relative;
+      width: 116px;
+      height: 166px;
+      border-radius: 15px;
       overflow: hidden;
+      background: #090f1d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.95);
+      cursor: grab;
       display: flex;
       flex-direction: column;
-      cursor: grab;
       user-select: none;
-      box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .anime-card:active { cursor: grabbing; transform: scale(0.96); }
+    .pool-dropzone .anime-card {
+      width: 100%;
+    }
     .anime-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(125, 211, 252, 0.72);
-      box-shadow: 0 16px 30px -14px rgba(56, 189, 248, 0.42);
+      transform: translateY(-4px) scale(1.025);
+      border-color: rgba(56, 189, 248, 0.8);
+      box-shadow: 0 16px 32px -10px rgba(2, 132, 199, 0.58);
+      z-index: 4;
+    }
+    .anime-card:active {
+      cursor: grabbing;
+      transform: scale(0.98);
     }
     .anime-card.is-pinned {
-      border-color: rgba(56, 189, 248, 0.9);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 14px 28px -12px rgba(2, 132, 199, 0.55);
+      border-color: rgba(56, 189, 248, 0.92);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5), 0 14px 28px -12px rgba(2, 132, 199, 0.6);
       cursor: pointer;
+    }
+    .anime-card.is-favorite {
+      border-color: rgba(250, 204, 21, 0.95);
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.62), 0 14px 30px -10px rgba(250, 204, 21, 0.5);
+    }
+    .anime-cover {
+      width: 100%;
+      height: 128px;
+      object-fit: cover;
+      background: #050811;
+      display: block;
+      pointer-events: none;
+      transition: transform 0.28s ease;
+    }
+    .anime-card:hover .anime-cover {
+      transform: scale(1.05);
+    }
+    .anime-fallback {
+      width: 100%;
+      height: 128px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #64748b;
+      background: linear-gradient(135deg, #0b1120, #050811);
+      pointer-events: none;
+    }
+    .anime-title {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 5px 6px;
+      font-size: 11px;
+      line-height: 1.18;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: linear-gradient(180deg, rgba(11, 18, 34, 0.96), rgba(5, 8, 17, 0.99));
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      pointer-events: none;
     }
     .pin-badge {
       position: absolute;
-      top: 5px;
-      left: 5px;
+      top: 6px;
+      left: 6px;
       z-index: 5;
       padding: 2px 7px;
       border-radius: 999px;
       font-size: 9px;
       font-weight: 800;
       letter-spacing: 0.04em;
-      text-transform: uppercase;
       color: #050811;
       background: linear-gradient(135deg, #e0f2fe, #38bdf8);
-      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.55);
       pointer-events: none;
     }
-    .anime-cover {
-      width: 100%;
-      height: 118px;
-      object-fit: cover;
-      display: block;
-      background: #090e1c;
-    }
-    .anime-fallback {
-      width: 100%;
-      height: 118px;
+    .fav-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 5;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      background: linear-gradient(160deg, #1e293b, #0b1120);
-      color: var(--muted);
-      font-size: 9px;
-      font-weight: 700;
-      text-align: center;
-      padding: 4px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #050811;
+      background: linear-gradient(135deg, #fef08a, #facc15);
+      box-shadow: 0 4px 12px rgba(250, 204, 21, 0.65);
+      pointer-events: none;
     }
-    .anime-title {
-      font-size: 10.5px;
-      font-weight: 600;
-      line-height: 1.2;
-      padding: 5px 6px;
-      color: #f8fafc;
-      background: linear-gradient(180deg, rgba(10, 15, 30, 0.96), rgba(5, 8, 17, 0.99));
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+
+    /* Moderne Themen-Auswahl */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .theme-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 1024px) {
+      .theme-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .theme-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: 17px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .theme-card:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.085), rgba(56, 189, 248, 0.05));
+      border-color: rgba(125, 211, 252, 0.5);
+    }
+    .theme-card.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.12));
+      border-color: rgba(56, 189, 248, 0.92);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 14px 28px -12px rgba(14, 165, 233, 0.72);
+    }
+    .theme-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      background: rgba(2, 6, 18, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+    .theme-card.active .theme-icon {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.22));
+      border-color: rgba(125, 211, 252, 0.6);
+    }
+
+    /* Vollbild-Modus */
+    body.tier-fullscreen {
       overflow: hidden;
-      word-break: break-word;
     }
-    .drop-indicator {
-      width: 3px;
-      height: 88px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #bae6fd, #38bdf8);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
-      align-self: center;
+    body.tier-fullscreen #mainHeader,
+    body.tier-fullscreen #syncPanel,
+    body.tier-fullscreen #poolSection {
+      display: none !important;
     }
-    body.tier-fullscreen #tierBoard {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
+    body.tier-fullscreen #appContainer {
+      max-width: 100%;
+      width: 100vw;
       height: 100vh;
-      height: 100dvh;
-      background:
-        radial-gradient(1000px 440px at 50% -8%, rgba(56, 189, 248, 0.16), transparent 62%),
-        var(--bg);
+      margin: 0;
+      padding: 0;
+      gap: 0;
+    }
+    body.tier-fullscreen #tierBoardSection {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 0;
+      border: none;
       padding: 0;
       margin: 0;
-      overflow: hidden;
+      background: #030610;
+    }
+    body.tier-fullscreen #fullscreenTopBar {
+      display: flex !important;
+    }
+    body.tier-fullscreen #tierRowsContainer {
+      flex: 1;
       display: flex;
       flex-direction: column;
       gap: 0;
-    }
-    body.tier-fullscreen #tierBoard.space-y-2 > :not([hidden]) ~ :not([hidden]) {
-      margin-top: 0;
-    }
-    body.tier-fullscreen #tierRowsContainer {
-      flex: 1;
       min-height: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 4px 6px 6px;
-    }
-    body.tier-fullscreen #tierRowsContainer {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    body.tier-fullscreen #tierRowsContainer.space-y-2 > :not([hidden]) ~ :not([hidden]) {
-      margin-top: 0;
+      height: 100%;
     }
     body.tier-fullscreen .tier-row {
       flex: 1;
       min-height: 0;
-      flex-direction: row;
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    body.tier-fullscreen .tier-row:last-child {
+      border-bottom: none;
     }
     body.tier-fullscreen .tier-label {
-      width: 64px;
-      flex-shrink: 0;
-      flex-direction: column;
-      justify-content: center;
-      padding: 4px;
+      width: 90px;
+      min-width: 90px;
+      font-size: 1.15rem;
     }
     body.tier-fullscreen .tier-dropzone {
-      min-height: 0;
-      padding: 4px 6px;
       flex-wrap: nowrap;
-      align-items: stretch;
       overflow-x: auto;
       overflow-y: hidden;
-      gap: 6px;
-    }
-    body.tier-fullscreen .anime-card {
+      min-height: 0;
       height: 100%;
-      max-height: none;
-      width: calc((100% - 42px) / 8);
-      min-width: calc((100% - 42px) / 8);
-      flex: 0 0 calc((100% - 42px) / 8);
-    }
-    body.tier-fullscreen .anime-cover,
-    body.tier-fullscreen .anime-fallback {
-      height: 85%;
-      min-height: 76px;
-      object-fit: contain;
-      background: #090e1c;
-    }
-    body.tier-fullscreen .anime-title {
-      flex: 1;
-      font-size: 10px;
-      line-height: 1.1;
+      gap: 4px;
       padding: 2px 4px;
-      -webkit-line-clamp: 2;
+      align-items: stretch;
     }
-    .fullscreen-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 6px 12px;
-      border-radius: 0;
-      background: var(--panel);
-      backdrop-filter: blur(18px);
-      border: 0;
-      border-bottom: 1px solid var(--border);
-      margin: 0;
-      flex-shrink: 0;
+    body.tier-fullscreen .tier-dropzone .anime-card {
+      flex: 0 0 calc((100% - 28px) / 8);
+      width: calc((100% - 28px) / 8);
+      height: 100%;
+      border-radius: 6px;
     }
-    body.tier-fullscreen .fullscreen-bar {
-      display: flex;
+    body.tier-fullscreen .tier-dropzone .anime-cover {
+      height: 82%;
+      object-fit: contain;
+      background: #050811;
+    }
+    body.tier-fullscreen .tier-dropzone .anime-fallback {
+      height: 82%;
+    }
+    body.tier-fullscreen .tier-dropzone .anime-title {
+      height: 18%;
+      font-size: 10px;
+      padding: 1px 4px;
+      -webkit-line-clamp: 1;
     }
   </style>
 </head>
-<body class="min-h-screen text-[#f1f5f9]">
-  <!-- Kopfzeile -->
-  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#050811]/75 backdrop-blur-2xl">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0 flex-1">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#bae6fd] via-[#38bdf8] to-[#0284c7] text-[#050811] font-black flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/20 ring-1 ring-white/25">CR</div>
-        <div class="min-w-0 flex-1">
-          <input id="boardTitleInput" type="text" aria-label="Titel der Tier List"
-            class="w-full max-w-sm rounded-2xl bg-white/[0.04] border border-white/10 px-3.5 py-1.5 text-sm font-semibold tracking-tight transition focus:outline-none focus:bg-white/[0.07] focus:border-[#38bdf8]/70 focus:ring-2 focus:ring-sky-400/20" />
-          <div class="flex items-center gap-1.5 text-[11px] text-[#7dd3fc] font-medium mt-1">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#38bdf8]"></span>
-            <span>CAP Studio</span>
-          </div>
+<body>
+  <div id="appContainer" class="max-w-7xl mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Header -->
+    <header id="mainHeader" class="glass-panel rounded-3xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#7dd3fc] to-[#0284c7] flex items-center justify-center text-[#050811] font-black text-lg shrink-0">
+          C
+        </div>
+        <div class="min-w-0">
+          <input id="boardTitleInput" type="text" value="CAP Studios Tier List"
+            class="bg-transparent border-b border-transparent focus:border-[#38bdf8] outline-none text-lg sm:text-xl font-extrabold text-white w-full sm:w-80 truncate" />
+          <p class="text-[11px] text-slate-400">Programmiert von CAP Studio</p>
         </div>
       </div>
+
       <div class="flex flex-wrap items-center gap-2">
         <button id="fullscreenTierBtn" class="px-3.5 py-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-[#38bdf8]/45 text-[#f8fafc] text-xs sm:text-sm font-medium transition">Vollbild</button>
+        <button id="addTierBtn" class="px-3.5 py-2 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-semibold transition">+ Reihe</button>
         <button id="randomFillBtn" class="px-3.5 py-2 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-[#7dd3fc] text-xs sm:text-sm font-semibold transition">Zufall (8/Tier)</button>
+        <button id="randomPickBtn" class="px-3.5 py-2 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold transition">Zufalls-Pick</button>
+        <button id="duelModeBtn" class="px-3.5 py-2 rounded-2xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs sm:text-sm font-semibold transition">1v1-Duell</button>
         <button id="exportJsonBtn" class="px-3.5 py-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs sm:text-sm font-medium transition">Export</button>
-        <label class="px-3.5 py-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs sm:text-sm font-medium cursor-pointer transition">
+        <label class="px-3.5 py-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs sm:text-sm font-medium transition cursor-pointer">
           Import
-          <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
         </label>
-        <button id="addCustomBtn" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-[#7dd3fc] to-[#38bdf8] hover:from-[#bae6fd] hover:to-[#7dd3fc] text-[#050811] text-xs sm:text-sm font-bold shadow-lg shadow-sky-500/20 transition">+ Eigener Anime</button>
-        <button id="resetAllBtn" class="px-3.5 py-2 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-rose-200 text-xs sm:text-sm font-medium transition">Reset</button>
+        <button id="resetBoardBtn" class="px-3.5 py-2 rounded-2xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/30 text-rose-200 text-xs sm:text-sm font-medium transition">Reset</button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 space-y-6">
-    <!-- Statusleiste -->
-    <section class="rounded-2xl bg-white/[0.03] backdrop-blur-xl border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-      <div id="statsBar" class="text-slate-300 font-medium">Lade Daten...</div>
-      <div id="statusToast" class="text-[#7dd3fc] font-semibold"></div>
-    </section>
-
-    <!-- S-F Tier List (unabhängig vom Pool-Filter) -->
-    <section id="tierBoard" class="space-y-2" aria-label="Tier List">
-      <div class="fullscreen-bar">
-        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
-          <span id="fullscreenBoardTitle">CAP Studios Anime Tier List</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-[#38bdf8]/20 border border-[#38bdf8]/35 text-[#7dd3fc] text-[11px]">CAP Studios</span>
+    <!-- Tier List Board -->
+    <section id="tierBoardSection" class="glass-panel rounded-3xl p-3 sm:p-4 space-y-2">
+      <div id="fullscreenTopBar" class="hidden items-center justify-between px-3 py-1 bg-[#050811] border-b border-white/10 shrink-0">
+        <span id="fullscreenTitle" class="text-xs font-bold text-[#7dd3fc] truncate">CAP Studios Tier List</span>
+        <div class="flex items-center gap-2">
+          <button id="exitFullscreenTierBtn" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold">Vollbild beenden (ESC)</button>
         </div>
-        <button id="exitFullscreenTierBtn" class="px-3 py-1.5 rounded-lg bg-[#38bdf8] text-[#070b14] text-xs font-bold">Vollbild beenden (ESC)</button>
       </div>
       <div id="tierRowsContainer" class="space-y-2"></div>
     </section>
 
-    <!-- Anime-Pool & Import/Sync -->
-    <section class="rounded-3xl bg-white/[0.03] backdrop-blur-xl border border-white/10 p-4 sm:p-6 space-y-5 shadow-2xl shadow-black/35">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+    <!-- API Sync Panel -->
+    <section id="syncPanel" class="glass-panel rounded-3xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-base sm:text-lg font-bold tracking-tight text-[#f8fafc]">Anime-Pool &amp; Katalog-Sync</h2>
-          <p class="text-xs text-slate-400">Franchises von AniList oder Jikan laden, filtern und ins Board ziehen.</p>
+          <h2 class="text-sm font-bold text-[#7dd3fc]">Thema & Katalog-Sync</h2>
+          <p class="text-[11px] text-slate-400">Wähle ein Thema und lade neue Einträge direkt in deinen Pool.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="syncSourceSelect" class="rounded-2xl bg-[#0b1120] text-white border border-white/15 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#38bdf8]">
-            <option value="anilist" class="bg-[#0b1120] text-white">AniList</option>
-            <option value="jikan" class="bg-[#0b1120] text-white">Jikan (MAL)</option>
-          </select>
-          <select id="syncTargetSelect" class="rounded-2xl bg-[#0b1120] text-white border border-white/15 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#38bdf8]">
-            <option value="250" class="bg-[#0b1120] text-white">Anzahl: 250 Anime</option>
-            <option value="500" class="bg-[#0b1120] text-white">Anzahl: 500 Anime</option>
-            <option value="1000" selected class="bg-[#0b1120] text-white">Anzahl: 1.000 Anime</option>
-            <option value="2500" class="bg-[#0b1120] text-white">Anzahl: 2.500 Anime</option>
-            <option value="custom" class="bg-[#0b1120] text-white">Anzahl: Eigene Eingabe</option>
-          </select>
-          <input id="syncCustomCount" type="number" min="50" max="50000" value="1000" aria-label="Eigene Anime-Anzahl"
-            class="hidden w-28 rounded-2xl bg-[#0b1120] text-white border border-white/15 px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#38bdf8]" />
-          <button id="syncStartBtn" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-[#7dd3fc] to-[#38bdf8] text-[#050811] text-xs sm:text-sm font-bold shadow-md shadow-sky-500/20">Sync starten</button>
-          <button id="syncPauseBtn" disabled class="px-3.5 py-2 rounded-2xl bg-white/[0.05] border border-white/10 text-xs sm:text-sm disabled:opacity-40">Pause</button>
-          <button id="syncStopBtn" disabled class="px-3.5 py-2 rounded-2xl bg-white/[0.05] border border-white/10 text-xs sm:text-sm disabled:opacity-40">Stop</button>
-        </div>
+        <span id="syncStatusText" class="text-xs text-slate-400 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10">Bereit</span>
       </div>
 
-      <!-- Sync-Fortschritt -->
-      <div class="space-y-1.5">
-        <div class="flex justify-between text-xs text-slate-400">
-          <span id="syncStatusText">Bereit für Katalog-Sync.</span>
-          <span id="syncProgressText">0%</span>
-        </div>
-        <div class="w-full h-2 rounded-full bg-white/[0.06] overflow-hidden ring-1 ring-white/10">
-          <div id="syncProgressBar" class="h-full bg-gradient-to-r from-[#7dd3fc] to-[#38bdf8] transition-all duration-200" style="width:0%"></div>
-        </div>
-      </div>
+      <!-- Visuelle Themen-Auswahl -->
+      <div id="themeSelectorGrid" class="theme-grid"></div>
+      <select id="themeSelect" class="hidden">
+        <option value="anime">Anime</option>
+        <option value="characters">Anime-Charaktere</option>
+        <option value="villains">Bösewichte & Antagonisten</option>
+        <option value="openings">Anime-Openings & Endings</option>
+        <option value="pokemon">Pokémon</option>
+        <option value="games">Videospiele</option>
+        <option value="movies">Filme & Serien</option>
+        <option value="superheroes">Superhelden</option>
+      </select>
 
-      <!-- Pool-Filter -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <input id="poolSearchInput" type="search" placeholder="Im Pool suchen..."
-          class="sm:col-span-2 rounded-2xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#38bdf8]" />
-        <select id="poolThemeSelect" class="rounded-2xl bg-[#0b1120] text-white border border-white/15 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#38bdf8]">
-          <option value="anime" class="bg-[#0b1120] text-white">Thema: Anime</option>
-          <option value="characters" class="bg-[#0b1120] text-white">Thema: Anime-Charaktere</option>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1">
+        <select id="apiSourceSelect" class="px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs sm:text-sm text-white">
+          <option value="anilist">Quelle: AniList (Empfohlen)</option>
+          <option value="jikan">Quelle: Jikan (MAL)</option>
         </select>
-      </div>
-
-      <!-- Pool-Grid -->
-      <div id="poolGrid" class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2.5"></div>
-
-      <!-- Bulk-Import -->
-      <details class="rounded-2xl bg-white/[0.02] border border-white/10 p-3.5">
-        <summary class="cursor-pointer text-xs sm:text-sm font-semibold text-slate-200">Bulk-Import (JSON / CSV / Textzeilen)</summary>
-        <div class="mt-3 space-y-2">
-          <textarea id="bulkImportText" rows="3" placeholder='Ein Anime pro Zeile oder JSON-Array [{"title":"Frieren","genres":["Slice of Life"]}]'
-            class="w-full rounded-2xl bg-white/[0.04] border border-white/10 p-3 text-xs"></textarea>
-          <button id="bulkImportBtn" class="px-4 py-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-bold">In Pool importieren</button>
+        <select id="syncCountSelect" class="px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs sm:text-sm text-white">
+          <option value="50">50 Einträge</option>
+          <option value="100" selected>100 Einträge</option>
+          <option value="250">250 Einträge</option>
+          <option value="500">500 Einträge</option>
+          <option value="custom">Eigene Eingabe (z. B. 5000)</option>
+        </select>
+        <input id="customCountInput" type="number" min="1" max="10000" value="5000" placeholder="Anzahl..."
+          class="hidden px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs sm:text-sm text-white" />
+        <div class="flex items-center gap-2">
+          <button id="startSyncBtn" class="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-[#7dd3fc] to-[#38bdf8] text-[#050811] text-xs sm:text-sm font-bold shadow-lg shadow-sky-500/20 hover:brightness-105 transition">Sync starten</button>
+          <button id="stopSyncBtn" class="hidden px-3 py-2 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs sm:text-sm font-semibold">Stop</button>
         </div>
-      </details>
+      </div>
+      <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+        <div id="syncProgressBar" class="h-full w-0 bg-gradient-to-r from-[#7dd3fc] to-[#38bdf8] transition-all"></div>
+      </div>
     </section>
 
-    <!-- CAP Studio Footer -->
-    <footer class="pt-2 pb-6 text-center text-xs text-slate-400">
-      CAP Studios Anime Tier List · Programmiert von <span class="text-[#7dd3fc] font-semibold">CAP Studio</span>
-    </footer>
-  </main>
-
-  <!-- Modal: Anime verschieben / bearbeiten -->
-  <div id="moveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
-    <div class="w-full max-w-md rounded-3xl bg-[#0c1324]/95 border border-white/15 p-5 space-y-4 shadow-2xl">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h3 id="moveModalTitle" class="text-base font-bold">Anime verschieben</h3>
-          <p id="moveModalMeta" class="text-xs text-slate-400 mt-0.5"></p>
+    <!-- Pool Section -->
+    <section id="poolSection" class="glass-panel rounded-3xl p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-bold text-white">Pool</h2>
+          <span id="poolCountBadge" class="px-2 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold text-[#7dd3fc]">0</span>
         </div>
-        <button id="closeMoveModalBtn" class="px-2.5 py-1 rounded-lg bg-[#181d2d] text-xs">✕</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="poolSearchInput" type="text" placeholder="Suchen..."
+            class="px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-xs sm:text-sm text-white w-48 sm:w-64" />
+          <button id="openCustomAddBtn" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold">+ Eigener Eintrag</button>
+        </div>
       </div>
-      <div id="moveTierButtons" class="grid grid-cols-4 gap-2"></div>
-      <div class="flex items-center justify-between gap-2 pt-1">
+      <div id="poolContainer" class="pool-dropzone" data-tier="POOL"></div>
+    </section>
+  </div>
+
+  <!-- Modal: Anime/Charakter verschieben -->
+  <div id="moveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#0c1324]/95 border border-white/15 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="moveModalTitle" class="text-sm font-bold text-white truncate">Verschieben</h3>
+        <button type="button" id="closeMoveModalBtn" class="px-2.5 py-1 rounded-lg bg-[#181d2d] text-xs">✕</button>
+      </div>
+      <div id="moveTierButtons" class="grid grid-cols-3 gap-2"></div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
         <button id="togglePinAnimeBtn" type="button"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-[#7dd3fc] text-xs font-bold transition">
+          class="w-full px-3 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-[#7dd3fc] text-xs font-bold transition">
           Festmachen
+        </button>
+        <button id="toggleFavAnimeBtn" type="button"
+          class="w-full px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+          ★ Favorit
         </button>
       </div>
       <div class="flex justify-between gap-2 pt-2 border-t border-white/10">
-        <button id="deleteAnimeBtn" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-xs font-semibold">Entfernen</button>
-        <button id="doneMoveModalBtn" class="px-4 py-2 rounded-xl bg-[#38bdf8] text-[#0b0e16] text-xs font-bold">Fertig</button>
+        <button id="moveToPoolBtn" type="button" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold">In Pool</button>
+        <button id="deleteAnimeBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 text-rose-200 text-xs font-semibold">Löschen</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Eigener Anime -->
-  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
-    <form id="customAnimeForm" class="w-full max-w-md rounded-3xl bg-[#0c1324]/95 border border-white/15 p-5 space-y-3 shadow-2xl">
+  <!-- Modal: Eigener Eintrag -->
+  <div id="customAddModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#0c1324]/95 border border-white/15 p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Eigenen Anime hinzufügen</h3>
-        <button type="button" id="closeCustomModalBtn" class="px-2.5 py-1 rounded-lg bg-[#181d2d] text-xs">✕</button>
+        <h3 class="text-base font-bold text-white">Eigenen Eintrag hinzufügen</h3>
+        <button type="button" id="closeCustomAddBtn" class="px-2.5 py-1 rounded-lg bg-[#181d2d] text-xs">✕</button>
       </div>
-      <input id="customTitleInput" type="text" required placeholder="Anime-Name" class="w-full rounded-xl bg-[#181d2d] border border-white/15 px-3 py-2 text-sm" />
-      <input id="customTitleInput" type="text" required placeholder="Name (Anime oder Charakter)" class="w-full rounded-xl bg-[#181d2d] border border-white/15 px-3 py-2 text-sm" />
-      <input id="customCoverInput" type="url" placeholder="Bild-URL (optional)" class="w-full rounded-xl bg-[#181d2d] border border-white/15 px-3 py-2 text-sm" />
-      <select id="customTierSelect" class="w-full rounded-xl bg-[#181d2d] border border-white/15 px-3 py-2 text-sm">
-        <option value="UNPLACED">Pool (noch nicht eingeordnet)</option>
-        <option value="S">S Tier</option>
-        <option value="A">A Tier</option>
-        <option value="B">B Tier</option>
-        <option value="C">C Tier</option>
-        <option value="D">D Tier</option>
-      </select>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="submit" class="px-4 py-2 rounded-xl bg-[#38bdf8] text-[#0b0e16] text-sm font-bold">Hinzufügen</button>
+      <div class="space-y-3">
+        <input id="customTitleInput" type="text" placeholder="Titel / Name"
+          class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white" />
+        <input id="customCoverInput" type="url" placeholder="Bild-URL (optional)"
+          class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white" />
       </div>
-    </form>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="saveCustomAddBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#7dd3fc] to-[#38bdf8] text-[#050811] text-xs font-bold">Hinzufügen</button>
+      </div>
+    </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'cr_anime_tierlist_v3';
-    const TIERS = ['S', 'A', 'B', 'C', 'D'];
-    const TIER_COLORS = {
-      S: '#ff7f7f',
-      A: '#ffbf7f',
-      B: '#ffdf7f',
-      C: '#bfff7f',
-      D: '#7fdfff'
-    };
+  <!-- Modal: 1v1-Duell -->
+  <div id="duelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="w-full max-w-2xl rounded-3xl bg-[#0c1324]/95 border border-violet-400/30 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-violet-200">1v1-Duell</h3>
+          <p id="duelStatsText" class="text-[11px] text-slate-400">Klicke auf deinen Favoriten.</p>
+        </div>
+        <button type="button" id="closeDuelBtn" class="px-2.5 py-1 rounded-lg bg-[#181d2d] text-xs">✕</button>
+      </div>
+      <div id="duelArena" class="grid grid-cols-2 gap-3"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+        <div class="flex items-center gap-2">
+          <button type="button" id="duelSkipBtn" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold">Überspringen</button>
+          <button type="button" id="duelResetBtn" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 text-rose-200 text-xs font-semibold">Punkte resetten</button>
+        </div>
+        <button type="button" id="duelApplyBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#7dd3fc] to-[#38bdf8] text-[#050811] text-xs font-bold">Ergebnisse in Tier List einordnen</button>
+      </div>
+    </div>
+  </div>
 
-    let state = null;
+  <!-- Modal: Zufälliger Einzel-Pick -->
+  <div id="randomPickModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#0c1324]/95 border border-amber-400/30 p-5 space-y-4 shadow-2xl text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-amber-200">Zufalls-Pick</h3>
+        <button type="button" id="closeRandomPickBtn" class="px-2.5 py-1 rounded-lg bg-[#181d2d] text-xs">✕</button>
+      </div>
+      <div id="randomPickContent" class="space-y-3"></div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+        <button type="button" id="rerollRandomPickBtn" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold">Nochmal drehen</button>
+        <button type="button" id="placeRandomPickBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#7dd3fc] to-[#38bdf8] text-[#050811] text-xs font-bold">Einordnen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tier bearbeiten (Name, Farbe, Löschen) -->
+  <div id="tierEditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#0c1324]/95 border border-white/15 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#f8fafc]">Reihe bearbeiten</h3>
+        <button type="button" id="closeTierEditBtn" class="px-2.5 py-1 rounded-lg bg-[#181d2d] text-xs">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="tierLabelInput" class="block text-xs text-slate-300 mb-1">Name</label>
+          <input id="tierLabelInput" type="text" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white" />
+        </div>
+        <div>
+          <label for="tierColorInput" class="block text-xs text-slate-300 mb-1">Farbe</label>
+          <input id="tierColorInput" type="color" class="w-full h-10 rounded-xl bg-black/40 border border-white/15 cursor-pointer" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+        <button type="button" id="deleteTierBtn" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 text-rose-200 text-xs font-semibold">Reihe löschen</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="resetTierStyleBtn" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium">Standard</button>
+          <button type="button" id="saveTierEditBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#7dd3fc] to-[#38bdf8] text-[#050811] text-xs font-bold">Speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-[60] hidden px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-2xl border"></div>
+
+  <script>
+    const STORAGE_KEY = 'cap_studios_tierlist_v3';
+    const DEFAULT_TIERS = ['S', 'A', 'B', 'C', 'D'];
+    const DEFAULT_TIER_COLORS = {
+      S: '#ef4444',
+      A: '#f97316',
+      B: '#eab308',
+      C: '#22c55e',
+      D: '#3b82f6'
+    };
+    const EXTRA_TIER_COLORS = ['#a855f7', '#ec4899', '#14b8a6', '#f43f5e', '#6366f1', '#84cc16', '#06b6d4'];
+
+    const THEMES = [
+      { key: 'anime', name: 'Anime', sub: 'AniList / Jikan', icon: '🎌' },
+      { key: 'characters', name: 'Charaktere', sub: 'AniList / Jikan', icon: '🧑‍🎤' },
+      { key: 'villains', name: 'Bösewichte', sub: 'AniList / Kuratiert', icon: '🦹' },
+      { key: 'openings', name: 'Openings & Endings', sub: 'Jikan / Kuratiert', icon: '🎵' },
+      { key: 'pokemon', name: 'Pokémon', sub: 'PokéAPI', icon: '⚡' },
+      { key: 'games', name: 'Videospiele', sub: 'CheapShark', icon: '🎮' },
+      { key: 'movies', name: 'Filme & Serien', sub: 'TVmaze', icon: '🎬' },
+      { key: 'superheroes', name: 'Superhelden', sub: 'Superhero API', icon: '🦸' }
+    ];
+
+    let state = loadState();
+    let draggedId = null;
     let activeModalAnimeId = null;
-    let dragState = { id: null, fromTier: null };
-    let syncControl = { running: false, paused: false, stopRequested: false };
+    let editingTierKey = null;
+    let currentRandomPickId = null;
+    let duelPair = [null, null];
+    let syncAbort = false;
+    let toastTimer = null;
 
     function createDefaultState() {
       return {
-        title: 'CAP Studios Anime Tier List',
+        title: 'CAP Studios Tier List',
         theme: 'anime',
+        tierOrder: [...DEFAULT_TIERS],
+        tierMeta: {},
         tiers: { S: [], A: [], B: [], C: [], D: [] },
         unplaced: [],
         animeMap: {},
-        sync: { source: 'anilist', target: 1000, fetched: 0, page: 1 }
-      };
-    }
-
-    function showToast(msg, isError = false) {
-      const el = document.getElementById('statusToast');
-      if (!el) return;
-      el.textContent = msg || '';
-      el.className = isError ? 'text-rose-400 font-semibold' : 'text-[#7dd3fc] font-semibold';
-    }
-
-    function normalizeFranchiseTitle(rawTitle) {
-      let t = String(rawTitle || '').trim();
-      t = t
-        .replace(/\b(season|s)\s*\d+\b/gi, '')
-        .replace(/\b\d+(st|nd|rd|th)\s*season\b/gi, '')
-        .replace(/\b(part|cour)\s*\d+\b/gi, '')
-        .replace(/\b(movie|film|ova|ona|specials?)\b/gi, '')
-        .replace(/\b(ii|iii|iv|v|vi)\b$/gi, '')
-        .replace(/[:\-–—|]+\s*$/g, '')
-        .replace(/\s{2,}/g, ' ')
-        .trim();
-      return t || String(rawTitle || 'Unbekannter Eintrag').trim();
-    }
-
-    function slugId(title) {
-      const base = normalizeFranchiseTitle(title)
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      return 'anime-' + (base || 'item');
-    }
-
-    function normalizeAnimeItem(item, fallbackId = '') {
-      if (!item || typeof item !== 'object') return null;
-      const title = String(item.title || item.name || '').trim();
-      if (!title) return null;
-      const id = String(item.id || fallbackId || slugId(title));
-      const cover = typeof item.cover === 'string' && /^https?:\/\//i.test(item.cover.trim())
-        ? item.cover.trim()
-        : '';
-      return {
-        id,
-        title,
-        franchise: normalizeFranchiseTitle(item.franchise || title),
-        cover,
-        source: String(item.source || 'custom'),
-        theme: item.theme === 'characters' ? 'characters' : 'anime',
-        pinned: Boolean(item.pinned)
+        duelScores: {}
       };
     }
 
@@ -505,28 +657,18 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
-        const def = createDefaultState();
-        const tiers = {};
-        for (const t of TIERS) {
-          tiers[t] = Array.isArray(parsed.tiers?.[t]) ? parsed.tiers[t].map(String) : [];
-        }
-        const unplaced = Array.isArray(parsed.unplaced) ? parsed.unplaced.map(String) : [];
-        const animeMap = {};
-        if (parsed.animeMap && typeof parsed.animeMap === 'object') {
-          for (const [k, v] of Object.entries(parsed.animeMap)) {
-            const norm = normalizeAnimeItem(v, k);
-            if (norm) animeMap[norm.id] = norm;
-          }
-        }
+        const base = createDefaultState();
         return {
-          title: typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title.trim() : def.title,
-          theme: parsed.theme === 'characters' ? 'characters' : 'anime',
-          tiers,
-          unplaced,
-          animeMap,
-          sync: { ...def.sync, ...(parsed.sync || {}) }
+          ...base,
+          ...parsed,
+          tierOrder: Array.isArray(parsed.tierOrder) && parsed.tierOrder.length ? parsed.tierOrder : [...DEFAULT_TIERS],
+          tiers: parsed.tiers || base.tiers,
+          unplaced: Array.isArray(parsed.unplaced) ? parsed.unplaced : [],
+          animeMap: parsed.animeMap || {},
+          tierMeta: parsed.tierMeta || {},
+          duelScores: parsed.duelScores || {}
         };
-      } catch (_) {
+      } catch {
         return createDefaultState();
       }
     }
@@ -535,221 +677,322 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
-        showToast('Speichern fehlgeschlagen: ' + (err?.message || err), true);
+        console.warn('Speichern fehlgeschlagen:', err);
       }
     }
 
-    function updateThemeSelect() {
-      const themeSelect = document.getElementById('poolThemeSelect');
-      if (themeSelect) {
-        themeSelect.value = state.theme === 'characters' ? 'characters' : 'anime';
+    function getActiveTiers() {
+      if (Array.isArray(state.tierOrder) && state.tierOrder.length) {
+        return state.tierOrder;
       }
+      return [...DEFAULT_TIERS];
     }
 
-    function renderAnimeCard(anime, tier) {
-      const safeTitle = anime.title.replace(/"/g, '&quot;');
-      const isPinned = Boolean(anime.pinned);
-      const mediaHtml = anime.cover
-        ? `<img class="anime-cover" src="${anime.cover}" alt="${safeTitle}" loading="lazy" onerror="this.outerHTML='<div class=\\'anime-fallback\\'><span>Kein Bild</span></div>';" />`
-        : `<div class="anime-fallback"><span>Kein Bild</span></div>`;
+    function getTierMeta(tierKey) {
+      const custom = state.tierMeta && state.tierMeta[tierKey];
+      return {
+        label: (custom && custom.label) ? custom.label : tierKey,
+        color: (custom && custom.color) ? custom.color : (DEFAULT_TIER_COLORS[tierKey] || '#38bdf8')
+      };
+    }
+
+    function showToast(message, isError = false) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.className = `fixed bottom-4 right-4 z-[60] px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-2xl border ${
+        isError
+          ? 'bg-rose-950/90 border-rose-500/50 text-rose-200'
+          : 'bg-[#0c1324]/95 border-sky-400/40 text-sky-200'
+      }`;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    function renderAnimeCard(item) {
+      if (!item) return '';
+      const safeTitle = String(item.title || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+      const isPinned = Boolean(item.pinned);
+      const isFav = Boolean(item.favorite);
+      const classes = ['anime-card'];
+      if (isPinned) classes.push('is-pinned');
+      if (isFav) classes.push('is-favorite');
+
       return `
-        <div class="anime-card relative ${isPinned ? 'is-pinned' : ''}" draggable="${isPinned ? 'false' : 'true'}" data-id="${anime.id}" data-tier="${tier}" data-pinned="${isPinned ? '1' : '0'}" title="${safeTitle}${isPinned ? ' (Fest)' : ''}">
+        <div class="${classes.join(' ')}" draggable="${isPinned ? 'false' : 'true'}" data-id="${item.id}" data-pinned="${isPinned ? '1' : '0'}" title="${safeTitle}">
           ${isPinned ? '<span class="pin-badge">Fest</span>' : ''}
-          ${mediaHtml}
-          <div class="anime-title">${anime.title}</div>
+          ${isFav ? '<span class="fav-badge">★</span>' : ''}
+          ${item.cover
+            ? `<img src="${item.cover}" alt="${safeTitle}" class="anime-cover" loading="lazy" />`
+            : `<div class="anime-fallback">Kein Bild</div>`
+          }
+          <div class="anime-title">${safeTitle}</div>
         </div>
       `;
     }
 
-    function updateGenreSelect() {
-      const poolSelect = document.getElementById('poolGenreSelect');
-      const customSelect = document.getElementById('customGenreSelect');
-      const current = poolSelect.value;
-      const options = ANIME_GENRES.map((g) => `<option value="${g}">${g}</option>`).join('');
-      poolSelect.innerHTML = `<option value="">Alle Anime-Genres</option>${options}`;
-      poolSelect.value = ANIME_GENRES.includes(current) ? current : '';
-      customSelect.innerHTML = options;
-    }
+    function renderThemeSelector() {
+      const grid = document.getElementById('themeSelectorGrid');
+      if (!grid) return;
+      const activeTheme = state.theme || 'anime';
 
-    function updateStats() {
-      const placed = TIERS.reduce((acc, t) => acc + (state.tiers[t]?.length || 0), 0);
-      const poolCount = state.unplaced.length;
-      const total = Object.keys(state.animeMap).length;
-      document.getElementById('statsBar').textContent =
-        `Gesamt: ${total} Franchises · In Tiers: ${placed} · Im Pool: ${poolCount}`;
-    }
-
-    function fillTiersRandomly(perTier = 10) {
-      const available = state.unplaced.filter((id) => {
-        const anime = state.animeMap[id];
-        return anime && !anime.pinned;
+      // Anzahl im Pool pro Thema zählen
+      const counts = {};
+      THEMES.forEach((t) => { counts[t.key] = 0; });
+      state.unplaced.forEach((id) => {
+        const item = state.animeMap[id];
+        if (!item) return;
+        const k = item.theme || 'anime';
+        counts[k] = (counts[k] || 0) + 1;
       });
-      if (!available.length) {
-        showToast('Keine freien Anime im Pool für die Zufalls-Zuteilung.', true);
-        return;
-      }
 
-      // Pool-Kopie mischen (Fisher-Yates)
-      const shuffled = [...available];
-      for (let i = shuffled.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-      }
+      grid.innerHTML = THEMES.map((t) => {
+        const isActive = t.key === activeTheme;
+        return `
+          <button type="button" class="theme-card ${isActive ? 'active' : ''}" data-select-theme="${t.key}">
+            <div class="theme-icon">${t.icon}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs sm:text-sm font-bold text-white truncate">${t.name}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-sky-400/25 text-sky-200' : 'bg-white/10 text-slate-300'}">${counts[t.key] || 0}</span>
+              </div>
+              <p class="text-[10px] text-slate-400 truncate">${t.sub}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
 
-      let assigned = 0;
-      for (const tier of TIERS) {
-        if (!Array.isArray(state.tiers[tier])) state.tiers[tier] = [];
-        while (state.tiers[tier].length < perTier && shuffled.length > 0) {
-          const nextId = shuffled.pop();
-          state.unplaced = state.unplaced.filter((x) => x !== nextId);
-          state.tiers[tier].push(nextId);
-          assigned++;
-        }
-      }
+      grid.querySelectorAll('[data-select-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const newTheme = btn.dataset.selectTheme;
+          if (state.theme === newTheme) return;
+          state.theme = newTheme;
+          document.getElementById('themeSelect').value = newTheme;
+          saveState();
+          renderBoard();
+        });
+      });
 
-      saveState();
-      renderBoard();
-      if (assigned > 0) {
-        showToast(`${assigned} zufällige Anime auf die Tiers verteilt (bis zu ${perTier} pro Kategorie).`);
-      } else {
-        showToast(`Alle Tiers haben bereits mindestens ${perTier} Anime.`, false);
+      // Quellen-Dropdown nur für Anime, Charaktere & Openings anzeigen
+      const sourceEl = document.getElementById('apiSourceSelect');
+      if (sourceEl) {
+        const usesAnimeApi = activeTheme === 'anime' || activeTheme === 'characters' || activeTheme === 'openings';
+        sourceEl.classList.toggle('hidden', !usesAnimeApi);
       }
     }
 
     function renderBoard() {
-      const rowsContainer = document.getElementById('tierRowsContainer');
-      const pool = document.getElementById('poolGrid');
-      const titleInput = document.getElementById('boardTitleInput');
-      const fsTitle = document.getElementById('fullscreenBoardTitle');
-      if (titleInput && document.activeElement !== titleInput) {
-        titleInput.value = state.title;
-      }
-      if (fsTitle) {
-        fsTitle.textContent = state.title || 'CAP Studios Anime Tier List';
-      }
+      document.getElementById('boardTitleInput').value = state.title || 'CAP Studios Tier List';
+      document.getElementById('fullscreenTitle').textContent = state.title || 'CAP Studios Tier List';
+      document.getElementById('themeSelect').value = state.theme || 'anime';
+      renderThemeSelector();
 
-      rowsContainer.innerHTML = TIERS.map((tier) => {
-        const ids = state.tiers[tier] || [];
-        const cards = ids.map((id) => state.animeMap[id]).filter(Boolean).map((a) => renderAnimeCard(a, tier)).join('');
+      const rowsContainer = document.getElementById('tierRowsContainer');
+      const activeTiers = getActiveTiers();
+
+      rowsContainer.innerHTML = activeTiers.map((tierKey) => {
+        const meta = getTierMeta(tierKey);
+        const ids = Array.isArray(state.tiers[tierKey]) ? state.tiers[tierKey] : [];
+        const cardsHtml = ids
+          .filter((id) => state.animeMap[id])
+          .map((id) => renderAnimeCard(state.animeMap[id], tierKey))
+          .join('');
         return `
-          <section class="tier-row" data-tier="${tier}">
-            <div class="tier-label" style="background:${TIER_COLORS[tier]}">
-              <span class="text-lg leading-none">${tier}</span>
-              <span class="text-[11px] font-bold opacity-80">${ids.length}</span>
-            </div>
-            <div class="tier-dropzone" data-tier="${tier}">
-              ${cards || '<div class="w-full text-[11px] text-slate-500 py-3 text-center pointer-events-none">Anime hierher ziehen oder anklicken</div>'}
-            </div>
-          </section>
+          <div class="tier-row" data-tier-row="${tierKey}">
+            <div class="tier-label" style="background:${meta.color}" data-edit-tier="${tierKey}" title="Klicken zum Bearbeiten">${meta.label}</div>
+            <div class="tier-dropzone" data-tier="${tierKey}">${cardsHtml}</div>
+          </div>
         `;
       }).join('');
 
-      const q = (document.getElementById('poolSearchInput').value || '').trim().toLowerCase();
-      const activeTheme = state.theme === 'characters' ? 'characters' : 'anime';
-      const filtered = state.unplaced.filter((id) => {
-        const a = state.animeMap[id];
-        if (!a) return false;
-        const okTitle = !q || a.title.toLowerCase().includes(q) || a.franchise.toLowerCase().includes(q);
-        const okTheme = (a.theme || 'anime') === activeTheme;
-        return okTitle && okTheme;
+      const query = (document.getElementById('poolSearchInput').value || '').trim().toLowerCase();
+      const activeTheme = state.theme || 'anime';
+      const poolIds = state.unplaced.filter((id) => {
+        const item = state.animeMap[id];
+        if (!item) return false;
+        if ((item.theme || 'anime') !== activeTheme) return false;
+        if (query && !(item.title || '').toLowerCase().includes(query)) return false;
+        return true;
       });
 
-      pool.innerHTML = filtered.length
-        ? filtered.map((id) => renderAnimeCard(state.animeMap[id], 'UNPLACED')).join('')
-        : '<div class="col-span-full text-xs sm:text-sm text-slate-400 py-6 text-center">Keine Animes im Pool. Starte den Sync, importiere eine Liste oder füge einen eigenen Anime hinzu.</div>';
+      document.getElementById('poolCountBadge').textContent = String(poolIds.length);
+      document.getElementById('poolContainer').innerHTML = poolIds
+        .map((id) => renderAnimeCard(state.animeMap[id], 'POOL'))
+        .join('');
 
-      updateStats();
-      bindCardEvents();
+      bindDynamicEvents();
     }
 
-    function removeFromAllLocations(id) {
-      for (const t of TIERS) {
+    function bindDynamicEvents() {
+      const clearDropMarkers = () => {
+        document.querySelectorAll('.anime-card.drop-before, .anime-card.drop-after').forEach((c) => {
+          c.classList.remove('drop-before', 'drop-after');
+        });
+      };
+
+      document.querySelectorAll('[data-edit-tier]').forEach((el) => {
+        el.addEventListener('click', () => openTierEditModal(el.dataset.editTier));
+      });
+
+      document.querySelectorAll('.anime-card').forEach((card) => {
+        card.addEventListener('click', () => openMoveModal(card.dataset.id));
+        card.addEventListener('dragstart', (e) => {
+          if (card.dataset.pinned === '1') {
+            e.preventDefault();
+            return;
+          }
+          draggedId = card.dataset.id;
+          e.dataTransfer.setData('text/plain', draggedId);
+        });
+        card.addEventListener('dragend', () => {
+          draggedId = null;
+          clearDropMarkers();
+          document.querySelectorAll('.drag-over').forEach((z) => z.classList.remove('drag-over'));
+        });
+        card.addEventListener('dragover', (e) => {
+          const zone = card.closest('.tier-dropzone, .pool-dropzone');
+          if (!zone || zone.dataset.tier === 'POOL') return;
+          const id = draggedId || e.dataTransfer.getData('text/plain');
+          if (!id || id === card.dataset.id) return;
+          e.preventDefault();
+          e.stopPropagation();
+          clearDropMarkers();
+          const rect = card.getBoundingClientRect();
+          const placeAfter = (e.clientX - rect.left) > rect.width / 2;
+          card.classList.add(placeAfter ? 'drop-after' : 'drop-before');
+        });
+        card.addEventListener('drop', (e) => {
+          const zone = card.closest('.tier-dropzone, .pool-dropzone');
+          if (!zone || zone.dataset.tier === 'POOL') return;
+          e.preventDefault();
+          e.stopPropagation();
+          const id = draggedId || e.dataTransfer.getData('text/plain');
+          const targetId = card.dataset.id;
+          const rect = card.getBoundingClientRect();
+          const placeAfter = (e.clientX - rect.left) > rect.width / 2;
+          draggedId = null;
+          clearDropMarkers();
+          zone.classList.remove('drag-over');
+          if (!id || !targetId || id === targetId || !state.animeMap[id]) return;
+          if (state.animeMap[id].pinned) {
+            showToast('Dieser Eintrag ist festgemacht.', true);
+            return;
+          }
+          moveAnimeToTier(id, zone.dataset.tier, targetId, placeAfter);
+        });
+      });
+
+      document.querySelectorAll('.tier-dropzone, .pool-dropzone').forEach((zone) => {
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          zone.classList.add('drag-over');
+        });
+        zone.addEventListener('dragleave', (e) => {
+          if (!zone.contains(e.relatedTarget)) {
+            zone.classList.remove('drag-over');
+            clearDropMarkers();
+          }
+        });
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zone.classList.remove('drag-over');
+          clearDropMarkers();
+          const id = draggedId || e.dataTransfer.getData('text/plain');
+          draggedId = null;
+          if (!id || !state.animeMap[id]) return;
+          if (state.animeMap[id].pinned) {
+            showToast('Dieser Eintrag ist festgemacht.', true);
+            return;
+          }
+          moveAnimeToTier(id, zone.dataset.tier);
+        });
+      });
+    }
+
+    function moveAnimeToTier(id, targetTier, targetId = null, placeAfter = false) {
+      getActiveTiers().forEach((t) => {
         state.tiers[t] = (state.tiers[t] || []).filter((x) => x !== id);
-      }
-      state.unplaced = (state.unplaced || []).filter((x) => x !== id);
-    }
+      });
+      state.unplaced = state.unplaced.filter((x) => x !== id);
 
-    function moveAnimeTo(id, targetTier, targetIndex = null) {
-      if (!state.animeMap[id]) return;
-      if (state.animeMap[id].pinned) {
-        showToast('Dieser Anime ist „Fest“ gemacht – zuerst im Klick-Menü lösen.', true);
-        return;
-      }
-      removeFromAllLocations(id);
-      const arr = targetTier === 'UNPLACED' ? state.unplaced : state.tiers[targetTier];
-      if (!Array.isArray(arr)) return;
-      if (targetIndex === null || targetIndex < 0 || targetIndex > arr.length) {
-        arr.push(id);
+      if (targetTier === 'POOL') {
+        state.unplaced.unshift(id);
       } else {
-        arr.splice(targetIndex, 0, id);
+        if (!Array.isArray(state.tiers[targetTier])) state.tiers[targetTier] = [];
+        const list = state.tiers[targetTier];
+        if (targetId && list.includes(targetId)) {
+          const idx = list.indexOf(targetId);
+          list.splice(placeAfter ? idx + 1 : idx, 0, id);
+        } else {
+          list.push(id);
+        }
       }
       saveState();
       renderBoard();
     }
 
-    function clearIndicators() {
-      document.querySelectorAll('.drop-indicator').forEach((el) => el.remove());
-      document.querySelectorAll('.drag-over').forEach((el) => el.classList.remove('drag-over'));
+    function addCustomTier() {
+      if (!Array.isArray(state.tierOrder) || !state.tierOrder.length) {
+        state.tierOrder = [...DEFAULT_TIERS];
+      }
+      const key = 'T' + Date.now();
+      const idx = state.tierOrder.length;
+      state.tierOrder.push(key);
+      state.tiers[key] = [];
+      state.tierMeta = state.tierMeta || {};
+      state.tierMeta[key] = {
+        label: `Neu ${idx + 1}`,
+        color: EXTRA_TIER_COLORS[idx % EXTRA_TIER_COLORS.length]
+      };
+      saveState();
+      renderBoard();
+      openTierEditModal(key);
+      showToast('Neue Reihe hinzugefügt.');
     }
 
-    function bindCardEvents() {
-      document.querySelectorAll('.anime-card').forEach((card) => {
-        card.addEventListener('dragstart', (e) => {
-          if (card.dataset.pinned === '1') {
-            e.preventDefault();
-            showToast('Dieser Anime ist „Fest“ gemacht.', true);
-            return;
-          }
-          dragState = { id: card.dataset.id, fromTier: card.dataset.tier };
-          e.dataTransfer.effectAllowed = 'move';
-          e.dataTransfer.setData('text/plain', card.dataset.id);
-        });
-        card.addEventListener('dragend', () => {
-          dragState = { id: null, fromTier: null };
-          clearIndicators();
-        });
-        card.addEventListener('click', () => openMoveModal(card.dataset.id));
+    function deleteTierRow(tierKey) {
+      const order = getActiveTiers();
+      if (order.length <= 1) {
+        showToast('Mindestens eine Reihe muss bleiben.', true);
+        return;
+      }
+      (state.tiers[tierKey] || []).forEach((id) => {
+        if (state.animeMap[id] && !state.unplaced.includes(id)) {
+          state.animeMap[id].pinned = false;
+          state.unplaced.push(id);
+        }
       });
+      state.tierOrder = order.filter((k) => k !== tierKey);
+      delete state.tiers[tierKey];
+      if (state.tierMeta) delete state.tierMeta[tierKey];
+      saveState();
+      closeTierEditModal();
+      renderBoard();
+      showToast('Reihe gelöscht. Inhalte liegen wieder im Pool.');
+    }
 
-      document.querySelectorAll('.tier-dropzone, #poolGrid').forEach((zone) => {
-        const isPool = zone.id === 'poolGrid';
-        const targetTier = isPool ? 'UNPLACED' : zone.dataset.tier;
+    function openTierEditModal(tierKey) {
+      editingTierKey = tierKey;
+      const meta = getTierMeta(tierKey);
+      document.getElementById('tierLabelInput').value = meta.label;
+      document.getElementById('tierColorInput').value = meta.color;
+      const modal = document.getElementById('tierEditModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
 
-        zone.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          zone.classList.add('drag-over');
-          const afterCard = e.target.closest('.anime-card');
-          clearIndicators();
-          zone.classList.add('drag-over');
-          const indicator = document.createElement('div');
-          indicator.className = 'drop-indicator';
-          if (afterCard && afterCard.parentElement === zone) {
-            zone.insertBefore(indicator, afterCard);
-          } else {
-            zone.appendChild(indicator);
-          }
-        });
-
-        zone.addEventListener('dragleave', (e) => {
-          if (!zone.contains(e.relatedTarget)) zone.classList.remove('drag-over');
-        });
-
-        zone.addEventListener('drop', (e) => {
-          e.preventDefault();
-          const id = dragState.id || e.dataTransfer.getData('text/plain');
-          const indicator = zone.querySelector('.drop-indicator');
-          const children = Array.from(zone.children).filter((el) => el !== indicator && el.classList.contains('anime-card'));
-          let idx = children.length;
-          if (indicator) {
-            const nextCard = indicator.nextElementSibling;
-            if (nextCard && nextCard.classList.contains('anime-card')) {
-              idx = children.indexOf(nextCard);
-            }
-          }
-          clearIndicators();
-          if (id) moveAnimeTo(id, targetTier, idx);
-        });
-      });
+    function closeTierEditModal() {
+      editingTierKey = null;
+      const modal = document.getElementById('tierEditModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function openMoveModal(id) {
@@ -757,23 +1000,25 @@
       if (!anime) return;
       activeModalAnimeId = id;
       document.getElementById('moveModalTitle').textContent = anime.title;
-      document.getElementById('moveModalMeta').textContent = anime.theme === 'characters' ? 'Anime-Charakter' : 'Anime';
-      const pinBtn = document.getElementById('togglePinAnimeBtn');
-      if (pinBtn) {
-        pinBtn.textContent = anime.pinned ? 'Fest-Markierung lösen' : 'Festmachen (Badge: Fest)';
-      }
+      document.getElementById('togglePinAnimeBtn').textContent = anime.pinned ? 'Fest-Markierung lösen' : 'Festmachen';
+      document.getElementById('toggleFavAnimeBtn').textContent = anime.favorite ? '★ Favorit entfernen' : '★ Favorit';
+
       const container = document.getElementById('moveTierButtons');
-      const choices = [...TIERS, 'UNPLACED'];
-      container.innerHTML = choices.map((t) => {
-        const label = t === 'UNPLACED' ? 'Pool' : `${t} Tier`;
-        return `<button class="px-3 py-2 rounded-xl bg-[#181d2d] hover:bg-[#38bdf8] hover:text-[#0b0e16] border border-white/15 text-xs font-bold" data-target="${t}">${label}</button>`;
+      container.innerHTML = getActiveTiers().map((t) => {
+        const meta = getTierMeta(t);
+        return `<button type="button" data-move-to="${t}" class="px-3 py-2 rounded-xl text-xs font-extrabold text-[#050811] hover:brightness-110 transition" style="background:${meta.color}">${meta.label}</button>`;
       }).join('');
-      container.querySelectorAll('button').forEach((btn) => {
+      container.querySelectorAll('[data-move-to]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          moveAnimeTo(activeModalAnimeId, btn.dataset.target);
+          if (anime.pinned) {
+            showToast('Zuerst Fest-Markierung lösen.', true);
+            return;
+          }
+          moveAnimeToTier(id, btn.dataset.moveTo);
           closeMoveModal();
         });
       });
+
       const modal = document.getElementById('moveModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -786,439 +1031,488 @@
       modal.classList.remove('flex');
     }
 
-    function upsertFranchiseAnime(item, targetTier = 'UNPLACED') {
-      const norm = normalizeAnimeItem(item);
-      if (!norm) return false;
-      const existing = state.animeMap[norm.id];
-      if (existing) {
-        if (!existing.cover && norm.cover) existing.cover = norm.cover;
-        if (!existing.theme && norm.theme) existing.theme = norm.theme;
-        return false;
+    function fillTiersRandomly(targetPerTier = 8) {
+      const activeTheme = state.theme || 'anime';
+      const pool = state.unplaced.filter((id) => {
+        const a = state.animeMap[id];
+        return a && !a.pinned && (a.theme || 'anime') === activeTheme;
+      });
+      if (!pool.length) {
+        showToast('Keine freien Einträge im Pool.', true);
+        return;
       }
-      state.animeMap[norm.id] = norm;
-      if (targetTier && TIERS.includes(targetTier)) {
-        state.tiers[targetTier].push(norm.id);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      let added = 0;
+      getActiveTiers().forEach((tierKey) => {
+        if (!Array.isArray(state.tiers[tierKey])) state.tiers[tierKey] = [];
+        while (state.tiers[tierKey].length < targetPerTier && pool.length) {
+          const id = pool.pop();
+          state.tiers[tierKey].push(id);
+          state.unplaced = state.unplaced.filter((x) => x !== id);
+          added++;
+        }
+      });
+      saveState();
+      renderBoard();
+      showToast(`${added} Einträge zufällig zugeteilt.`);
+    }
+
+    function openRandomPickModal() {
+      const activeTheme = state.theme || 'anime';
+      const candidates = state.unplaced.filter((id) => {
+        const a = state.animeMap[id];
+        return a && !a.pinned && (a.theme || 'anime') === activeTheme;
+      });
+      const content = document.getElementById('randomPickContent');
+      const placeBtn = document.getElementById('placeRandomPickBtn');
+      if (!candidates.length) {
+        currentRandomPickId = null;
+        content.innerHTML = '<p class="text-xs text-slate-400 py-6">Keine freien Einträge im Pool vorhanden.</p>';
+        placeBtn.disabled = true;
+        placeBtn.classList.add('opacity-40');
       } else {
-        state.unplaced.push(norm.id);
-      }
-      return true;
-    }
-
-    async function fetchAniListPage(page) {
-      const query = `
-        query ($page: Int) {
-          Page(page: $page, perPage: 50) {
-            pageInfo { hasNextPage }
-            media(type: ANIME, sort: POPULARITY_DESC) {
-              id
-              title { english romaji native }
-              coverImage { large medium }
-              genres
-            }
+        const pickId = candidates[Math.floor(Math.random() * candidates.length)];
+        currentRandomPickId = pickId;
+        const item = state.animeMap[pickId];
+        const safeTitle = (item.title || '').replace(/"/g, '&quot;');
+        content.innerHTML = `
+          ${item.cover
+            ? `<img src="${item.cover}" alt="${safeTitle}" class="w-40 h-56 mx-auto object-contain rounded-2xl bg-black/40 border border-white/10" />`
+            : `<div class="w-40 h-56 mx-auto flex items-center justify-center rounded-2xl bg-black/40 border border-white/10 text-xs text-slate-400">Kein Bild</div>`
           }
-        }
-      `;
-      let attempt = 0;
-      while (attempt < 5) {
-        const res = await fetch('https://graphql.anilist.co', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query, variables: { page } })
-        });
-        if (res.status === 429) {
-          const retryAfterHeader = Number(res.headers.get('Retry-After'));
-          const waitMs = Number.isFinite(retryAfterHeader) && retryAfterHeader > 0
-            ? Math.min(60000, retryAfterHeader * 1000)
-            : Math.min(30000, 2500 * Math.pow(2, attempt));
-          updateSyncProgress(
-            state?.sync?.fetched || 0,
-            state?.sync?.target || 1000,
-            `AniList Rate-Limit (429) – warte ${Math.ceil(waitMs / 1000)}s...`
-          );
-          await new Promise((r) => setTimeout(r, waitMs));
-          attempt++;
-          continue;
-        }
-        if (!res.ok) throw new Error('AniList HTTP ' + res.status);
-        const json = await res.json();
-        const pageData = json?.data?.Page;
-        const items = (pageData?.media || []).map((m) => ({
-          id: 'al-' + slugId(m.title?.english || m.title?.romaji || m.id),
-          title: m.title?.english || m.title?.romaji || m.title?.native || 'Anime',
-          cover: m.coverImage?.large || m.coverImage?.medium || '',
-          source: 'anilist',
-          theme: 'anime'
-        }));
-        return { items, hasNext: Boolean(pageData?.pageInfo?.hasNextPage) };
+          <p class="text-sm font-bold text-[#f8fafc] pt-1">${item.title}</p>
+        `;
+        placeBtn.disabled = false;
+        placeBtn.classList.remove('opacity-40');
       }
-      throw new Error('AniList HTTP 429');
+      const modal = document.getElementById('randomPickModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    async function fetchAniListCharactersPage(page) {
-      const query = `
-        query ($page: Int) {
-          Page(page: $page, perPage: 50) {
-            pageInfo { hasNextPage }
-            characters(sort: FAVOURITES_DESC) {
-              id
-              name { full native }
-              image { large medium }
+    function closeRandomPickModal() {
+      const modal = document.getElementById('randomPickModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openDuelModal() {
+      const modal = document.getElementById('duelModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      pickNextDuelPair();
+    }
+
+    function closeDuelModal() {
+      const modal = document.getElementById('duelModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function pickNextDuelPair() {
+      const activeTheme = state.theme || 'anime';
+      const ids = Object.keys(state.animeMap).filter((id) => (state.animeMap[id].theme || 'anime') === activeTheme);
+      const arena = document.getElementById('duelArena');
+      if (ids.length < 2) {
+        arena.innerHTML = '<p class="col-span-2 text-center text-xs text-slate-400 py-8">Bitte erst mindestens 2 Einträge laden oder hinzufügen.</p>';
+        return;
+      }
+      const i = Math.floor(Math.random() * ids.length);
+      let j = Math.floor(Math.random() * ids.length);
+      while (j === i) j = Math.floor(Math.random() * ids.length);
+      duelPair = [ids[i], ids[j]];
+
+      arena.innerHTML = duelPair.map((id, idx) => {
+        const item = state.animeMap[id];
+        const safeTitle = (item.title || '').replace(/"/g, '&quot;');
+        const score = state.duelScores[id] || { wins: 0, matches: 0 };
+        return `
+          <button type="button" data-duel-win="${idx}" class="rounded-2xl bg-black/40 hover:bg-violet-500/15 border border-white/10 hover:border-violet-400/60 p-3 flex flex-col items-center gap-2 transition">
+            ${item.cover
+              ? `<img src="${item.cover}" alt="${safeTitle}" class="w-full h-56 object-contain rounded-xl bg-[#050811]" />`
+              : `<div class="w-full h-56 flex items-center justify-center rounded-xl bg-[#050811] text-xs text-slate-400">Kein Bild</div>`
             }
-          }
-        }
-      `;
-      let attempt = 0;
-      while (attempt < 5) {
-        const res = await fetch('https://graphql.anilist.co', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query, variables: { page } })
+            <span class="text-sm font-bold text-white line-clamp-2">${item.title}</span>
+            <span class="text-[11px] text-slate-400">${score.wins} Siege / ${score.matches} Duelle</span>
+          </button>
+        `;
+      }).join('');
+
+      arena.querySelectorAll('[data-duel-win]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const winnerId = duelPair[Number(btn.dataset.duelWin)];
+          const loserId = duelPair[1 - Number(btn.dataset.duelWin)];
+          state.duelScores[winnerId] = state.duelScores[winnerId] || { wins: 0, matches: 0 };
+          state.duelScores[loserId] = state.duelScores[loserId] || { wins: 0, matches: 0 };
+          state.duelScores[winnerId].wins++;
+          state.duelScores[winnerId].matches++;
+          state.duelScores[loserId].matches++;
+          saveState();
+          pickNextDuelPair();
         });
-        if (res.status === 429) {
-          const retryAfterHeader = Number(res.headers.get('Retry-After'));
-          const waitMs = Number.isFinite(retryAfterHeader) && retryAfterHeader > 0
-            ? Math.min(60000, retryAfterHeader * 1000)
-            : Math.min(30000, 2500 * Math.pow(2, attempt));
-          updateSyncProgress(
-            state?.sync?.fetched || 0,
-            state?.sync?.target || 1000,
-            `AniList Rate-Limit (429) – warte ${Math.ceil(waitMs / 1000)}s...`
-          );
-          await new Promise((r) => setTimeout(r, waitMs));
-          attempt++;
-          continue;
-        }
-        if (!res.ok) throw new Error('AniList HTTP ' + res.status);
-        const json = await res.json();
-        const pageData = json?.data?.Page;
-        const items = (pageData?.characters || []).map((c) => ({
-          id: 'al-char-' + slugId(c.name?.full || c.id),
-          title: c.name?.full || c.name?.native || 'Charakter',
-          cover: c.image?.large || c.image?.medium || '',
-          source: 'anilist',
-          theme: 'characters'
-        }));
-        return { items, hasNext: Boolean(pageData?.pageInfo?.hasNextPage) };
-      }
-      throw new Error('AniList HTTP 429');
+      });
     }
 
-    async function fetchJikanPage(page) {
-      let attempt = 0;
-      while (attempt < 4) {
-        const res = await fetch(`https://api.jikan.moe/v4/top/anime?page=${page}`);
-        if (res.status === 429) {
-          const waitMs = Math.min(20000, 2000 * Math.pow(2, attempt));
-          await new Promise((r) => setTimeout(r, waitMs));
-          attempt++;
-          continue;
-        }
-        if (!res.ok) throw new Error('Jikan HTTP ' + res.status);
-        const json = await res.json();
-        const items = (json?.data || []).map((m) => ({
-          id: 'mal-' + slugId(m.title_english || m.title || m.mal_id),
-          title: m.title_english || m.title || 'Anime',
-          cover: m.images?.jpg?.large_image_url || m.images?.jpg?.image_url || '',
-          source: 'jikan',
-          theme: 'anime'
-        }));
-        return { items, hasNext: Boolean(json?.pagination?.has_next_page) };
+    function applyDuelScoresToTiers() {
+      const tiers = getActiveTiers();
+      const scored = Object.entries(state.duelScores).filter(([id, s]) => state.animeMap[id] && !state.animeMap[id].pinned && s.matches > 0);
+      if (!scored.length) {
+        showToast('Erst ein paar Duelle spielen.', true);
+        return;
       }
-      throw new Error('Jikan HTTP 429');
+      scored.sort((a, b) => (b[1].wins / b[1].matches) - (a[1].wins / a[1].matches));
+      scored.forEach(([id], idx) => {
+        const tierIdx = Math.min(tiers.length - 1, Math.floor((idx / scored.length) * tiers.length));
+        moveAnimeToTier(id, tiers[tierIdx]);
+      });
+      closeDuelModal();
+      showToast(`${scored.length} Einträge nach Duell-Ergebnis einsortiert.`);
     }
 
-    async function fetchJikanCharactersPage(page) {
-      let attempt = 0;
-      while (attempt < 4) {
-        const res = await fetch(`https://api.jikan.moe/v4/top/characters?page=${page}`);
-        if (res.status === 429) {
-          const waitMs = Math.min(20000, 2000 * Math.pow(2, attempt));
-          await new Promise((r) => setTimeout(r, waitMs));
-          attempt++;
-          continue;
-        }
-        if (!res.ok) throw new Error('Jikan HTTP ' + res.status);
-        const json = await res.json();
-        const items = (json?.data || []).map((c) => ({
-          id: 'mal-char-' + slugId(c.name || c.mal_id),
-          title: c.name || 'Charakter',
-          cover: c.images?.jpg?.image_url || '',
-          source: 'jikan',
-          theme: 'characters'
-        }));
-        return { items, hasNext: Boolean(json?.pagination?.has_next_page) };
+    function toggleFullscreen(forceExit = false) {
+      const isFs = document.body.classList.contains('tier-fullscreen');
+      if (forceExit || isFs) {
+        document.body.classList.remove('tier-fullscreen');
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      } else {
+        document.body.classList.add('tier-fullscreen');
+        document.documentElement.requestFullscreen?.().catch(() => {});
       }
-      throw new Error('Jikan HTTP 429');
     }
 
-    async function fetchJikanPage(page) {
-      const res = await fetch(`https://api.jikan.moe/v4/top/anime?page=${page}`);
-      if (!res.ok) throw new Error('Jikan HTTP ' + res.status);
+    async function fetchAniListPage(page, theme) {
+      const query = theme === 'characters'
+        ? `query ($page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage } characters(sort: FAVOURITES_DESC) { id name { full } image { large } } } }`
+        : `query ($page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage } media(type: ANIME, sort: POPULARITY_DESC) { id title { romaji english } coverImage { large } } } }`;
+      const res = await fetch('https://graphql.anilist.co', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ query, variables: { page } })
+      });
+      if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
       const json = await res.json();
-      const items = (json?.data || []).map((m) => ({
-        id: 'mal-' + slugId(m.title_english || m.title || m.mal_id),
-        title: m.title_english || m.title || 'Anime',
-        cover: m.images?.jpg?.large_image_url || m.images?.jpg?.image_url || '',
-        source: 'jikan',
-        genres: [
-          ...(m.genres || []).map((g) => g.name),
-          ...(m.themes || []).map((g) => g.name),
-          ...(m.demographics || []).map((g) => g.name)
-        ]
-      }));
-      return { items, hasNext: Boolean(json?.pagination?.has_next_page) };
+      const pageData = json.data.Page;
+      const items = theme === 'characters'
+        ? pageData.characters.map((c) => ({ id: `al_c_${c.id}`, title: c.name.full, cover: c.image?.large || '', theme: 'characters' }))
+        : pageData.media.map((m) => ({ id: `al_a_${m.id}`, title: m.title.english || m.title.romaji, cover: m.coverImage?.large || '', theme: 'anime' }));
+      return { items, hasNext: pageData.pageInfo.hasNextPage };
     }
 
-    function updateSyncProgress(fetched, target, text) {
-      const pct = Math.min(100, Math.round((fetched / Math.max(1, target)) * 100));
-      document.getElementById('syncProgressBar').style.width = pct + '%';
-      document.getElementById('syncProgressText').textContent = `${pct}% (${fetched}/${target})`;
-      if (text) document.getElementById('syncStatusText').textContent = text;
+    async function fetchJikanPage(page, theme) {
+      const endpoint = theme === 'characters'
+        ? `https://api.jikan.moe/v4/top/characters?page=${page}`
+        : `https://api.jikan.moe/v4/top/anime?page=${page}`;
+      const res = await fetch(endpoint);
+      if (!res.ok) throw new Error(`Jikan HTTP ${res.status}`);
+      const json = await res.json();
+      const items = theme === 'characters'
+        ? json.data.map((c) => ({ id: `jk_c_${c.mal_id}`, title: c.name, cover: c.images?.jpg?.image_url || '', theme: 'characters' }))
+        : json.data.map((a) => ({ id: `jk_a_${a.mal_id}`, title: a.title_english || a.title, cover: a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || '', theme: 'anime' }));
+      return { items, hasNext: Boolean(json.pagination?.has_next_page) };
+    }
+
+    async function fetchPokemonPage(page) {
+      const limit = 50;
+      const offset = (page - 1) * limit;
+      const res = await fetch(`https://pokeapi.co/api/v2/pokemon?limit=${limit}&offset=${offset}`);
+      if (!res.ok) throw new Error(`PokéAPI HTTP ${res.status}`);
+      const json = await res.json();
+      const items = (json.results || []).map((p) => {
+        const match = p.url.match(/\/pokemon\/(\d+)\//);
+        const dexId = match ? match[1] : '';
+        const name = p.name.charAt(0).toUpperCase() + p.name.slice(1);
+        return {
+          id: `pk_${dexId || p.name}`,
+          title: dexId ? `#${dexId} ${name}` : name,
+          cover: dexId ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${dexId}.png` : '',
+          theme: 'pokemon'
+        };
+      });
+      return { items, hasNext: Boolean(json.next) };
+    }
+
+    async function fetchGamesPage(page) {
+      const pageIdx = page - 1;
+      const res = await fetch(`https://www.cheapshark.com/api/1.0/deals?pageSize=60&pageNumber=${pageIdx}`);
+      if (!res.ok) throw new Error(`Games API HTTP ${res.status}`);
+      const json = await res.json();
+      const seen = new Set();
+      const items = [];
+      for (const g of json) {
+        const key = String(g.gameID || g.title);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        items.push({
+          id: `gm_${key}`,
+          title: g.title,
+          cover: g.thumb || '',
+          theme: 'games'
+        });
+      }
+      return { items, hasNext: Array.isArray(json) && json.length >= 60 };
+    }
+
+    async function fetchMoviesPage(page) {
+      const res = await fetch(`https://api.tvmaze.com/shows?page=${page - 1}`);
+      if (!res.ok) {
+        if (res.status === 404) return { items: [], hasNext: false };
+        throw new Error(`TVmaze HTTP ${res.status}`);
+      }
+      const json = await res.json();
+      const items = (json || []).map((s) => ({
+        id: `mv_${s.id}`,
+        title: s.name,
+        cover: s.image?.medium || s.image?.original || '',
+        theme: 'movies'
+      }));
+      return { items, hasNext: Array.isArray(json) && json.length > 0 };
+    }
+
+    async function fetchSuperheroesPage(page) {
+      if (page > 1) return { items: [], hasNext: false };
+      const res = await fetch('https://akabab.github.io/superhero-api/api/all.json');
+      if (!res.ok) throw new Error(`Superhero API HTTP ${res.status}`);
+      const json = await res.json();
+      const items = (json || []).map((h) => ({
+        id: `sh_${h.id}`,
+        title: h.name,
+        cover: h.images?.md || h.images?.sm || h.images?.lg || '',
+        theme: 'superheroes'
+      }));
+      return { items, hasNext: false };
+    }
+
+    async function fetchVillainsPage(page) {
+      if (page > 1) return { items: [], hasNext: false };
+      const curated = [
+        { id: 'vl_johan', title: 'Johan Liebert (Monster)', cover: 'https://cdn.myanimelist.net/images/characters/12/49134.jpg', theme: 'villains' },
+        { id: 'vl_dio', title: 'DIO (JoJo)', cover: 'https://cdn.myanimelist.net/images/characters/11/285457.jpg', theme: 'villains' },
+        { id: 'vl_griffith', title: 'Griffith (Berserk)', cover: 'https://cdn.myanimelist.net/images/characters/11/510982.jpg', theme: 'villains' },
+        { id: 'vl_frieza', title: 'Frieza (Dragon Ball)', cover: 'https://cdn.myanimelist.net/images/characters/9/111315.jpg', theme: 'villains' },
+        { id: 'vl_madara', title: 'Madara Uchiha (Naruto)', cover: 'https://cdn.myanimelist.net/images/characters/9/181325.jpg', theme: 'villains' },
+        { id: 'vl_aizen', title: 'Sosuke Aizen (Bleach)', cover: 'https://cdn.myanimelist.net/images/characters/5/105995.jpg', theme: 'villains' },
+        { id: 'vl_sukuna', title: 'Ryomen Sukuna (JJK)', cover: 'https://cdn.myanimelist.net/images/characters/14/426619.jpg', theme: 'villains' },
+        { id: 'vl_light', title: 'Light Yagami (Death Note)', cover: 'https://cdn.myanimelist.net/images/characters/6/63870.jpg', theme: 'villains' },
+        { id: 'vl_hisoka', title: 'Hisoka Morow (HxH)', cover: 'https://cdn.myanimelist.net/images/characters/10/167247.jpg', theme: 'villains' },
+        { id: 'vl_makima', title: 'Makima (Chainsaw Man)', cover: 'https://cdn.myanimelist.net/images/characters/4/484770.jpg', theme: 'villains' },
+        { id: 'vl_bondrewd', title: 'Bondrewd (Made in Abyss)', cover: 'https://cdn.myanimelist.net/images/characters/7/346431.jpg', theme: 'villains' },
+        { id: 'vl_vader', title: 'Darth Vader', cover: 'https://placehold.co/300x420/1e1b4b/f8fafc?text=Darth+Vader', theme: 'villains' },
+        { id: 'vl_joker', title: 'The Joker', cover: 'https://placehold.co/300x420/3f1d2e/facc15?text=Joker', theme: 'villains' },
+        { id: 'vl_thanos', title: 'Thanos', cover: 'https://placehold.co/300x420/2e1065/e9d5ff?text=Thanos', theme: 'villains' },
+        { id: 'vl_homelander', title: 'Homelander', cover: 'https://placehold.co/300x420/0f172a/38bdf8?text=Homelander', theme: 'villains' },
+        { id: 'vl_sauron', title: 'Sauron', cover: 'https://placehold.co/300x420/450a0a/fb923c?text=Sauron', theme: 'villains' }
+      ];
+      try {
+        const res = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            query: 'query { Page(page: 1, perPage: 25) { characters(search: "Villain", sort: FAVOURITES_DESC) { id name { full } image { large } } } }'
+          })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          const apiItems = (json?.data?.Page?.characters || []).map((c) => ({
+            id: `vl_al_${c.id}`,
+            title: c.name.full,
+            cover: c.image?.large || '',
+            theme: 'villains'
+          }));
+          const merged = [...curated];
+          const seen = new Set(merged.map((x) => x.title.toLowerCase()));
+          for (const it of apiItems) {
+            if (!seen.has(it.title.toLowerCase())) {
+              seen.add(it.title.toLowerCase());
+              merged.push(it);
+            }
+          }
+          return { items: merged, hasNext: false };
+        }
+      } catch {
+        // Fallback auf kuratierte Liste
+      }
+      return { items: curated, hasNext: false };
+    }
+
+    async function fetchOpeningsPage(page) {
+      if (page > 1) return { items: [], hasNext: false };
+      const fallback = [
+        { id: 'op_1', title: 'Gurenge – LiSA (Demon Slayer OP 1)', cover: 'https://cdn.myanimelist.net/images/anime/1286/99889.jpg', theme: 'openings' },
+        { id: 'op_2', title: 'Kick Back – Kenshi Yonezu (Chainsaw Man OP)', cover: 'https://cdn.myanimelist.net/images/anime/1806/126216.jpg', theme: 'openings' },
+        { id: 'op_3', title: 'Idol – YOASOBI (Oshi no Ko OP)', cover: 'https://cdn.myanimelist.net/images/anime/1812/134736.jpg', theme: 'openings' },
+        { id: 'op_4', title: 'Unravel – TK (Tokyo Ghoul OP 1)', cover: 'https://cdn.myanimelist.net/images/anime/5/64449.jpg', theme: 'openings' },
+        { id: 'op_5', title: 'Guren no Yumiya – Linked Horizon (AoT OP 1)', cover: 'https://cdn.myanimelist.net/images/anime/10/47347.jpg', theme: 'openings' },
+        { id: 'op_6', title: 'Kaikai Kitan – Eve (JJK OP 1)', cover: 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg', theme: 'openings' },
+        { id: 'op_7', title: 'Cruel Angel’s Thesis – Yoko Takahashi (Eva OP)', cover: 'https://cdn.myanimelist.net/images/anime/1314/108941.jpg', theme: 'openings' },
+        { id: 'op_8', title: 'Blue Bird – Ikimonogakari (Naruto OP 3)', cover: 'https://cdn.myanimelist.net/images/anime/1565/111826.jpg', theme: 'openings' },
+        { id: 'op_9', title: 'Crossing Field – LiSA (SAO OP 1)', cover: 'https://cdn.myanimelist.net/images/anime/11/39717.jpg', theme: 'openings' },
+        { id: 'op_10', title: 'Anytime Anywhere – milet (Frieren ED 1)', cover: 'https://cdn.myanimelist.net/images/anime/1015/138006.jpg', theme: 'openings' },
+        { id: 'op_11', title: 'Lost in Paradise – ALI (JJK ED 1)', cover: 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg', theme: 'openings' },
+        { id: 'op_12', title: 'Komm, süsser Tod (EoE ED)', cover: 'https://cdn.myanimelist.net/images/anime/1404/98182.jpg', theme: 'openings' }
+      ];
+      try {
+        const res = await fetch('https://api.jikan.moe/v4/top/anime?page=1');
+        if (res.ok) {
+          const json = await res.json();
+          const topItems = (json.data || []).slice(0, 12).map((a) => ({
+            id: `op_jk_${a.mal_id}`,
+            title: `${a.title_english || a.title} – OP/ED`,
+            cover: a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || '',
+            theme: 'openings'
+          }));
+          return { items: [...fallback, ...topItems], hasNext: false };
+        }
+      } catch {
+        // Fallback auf kuratierte Liste
+      }
+      return { items: fallback, hasNext: false };
     }
 
     async function runSync() {
-      if (syncControl.running) return;
-      const source = document.getElementById('syncSourceSelect').value;
-      const targetChoice = document.getElementById('syncTargetSelect').value;
-      const target = targetChoice === 'custom'
-        ? Math.max(50, Math.min(50000, Number(document.getElementById('syncCustomCount').value) || 1000))
-        : Number(targetChoice);
+      const source = document.getElementById('apiSourceSelect').value;
+      const theme = document.getElementById('themeSelect').value;
+      const sel = document.getElementById('syncCountSelect').value;
+      const targetCount = sel === 'custom'
+        ? Math.max(1, parseInt(document.getElementById('customCountInput').value || '100', 10))
+        : parseInt(sel, 10);
 
-      syncControl = { running: true, paused: false, stopRequested: false };
-      document.getElementById('syncStartBtn').disabled = true;
-      document.getElementById('syncPauseBtn').disabled = false;
-      document.getElementById('syncStopBtn').disabled = false;
+      syncAbort = false;
+      const status = document.getElementById('syncStatusText');
+      const bar = document.getElementById('syncProgressBar');
+      const stopBtn = document.getElementById('stopSyncBtn');
+      const startBtn = document.getElementById('startSyncBtn');
+      startBtn.disabled = true;
+      stopBtn.classList.remove('hidden');
 
+      let loaded = 0;
       let page = 1;
-      let addedTotal = 0;
-      let activeSource = source;
-
       try {
-        while (syncControl.running && !syncControl.stopRequested && addedTotal < target) {
-          while (syncControl.paused && !syncControl.stopRequested) {
-            updateSyncProgress(addedTotal, target, 'Pausiert...');
-            await new Promise((r) => setTimeout(r, 400));
+        while (loaded < targetCount && !syncAbort) {
+          status.textContent = `Lade Seite ${page} (${loaded}/${targetCount})...`;
+          let result;
+          if (theme === 'pokemon') {
+            result = await fetchPokemonPage(page);
+          } else if (theme === 'games') {
+            result = await fetchGamesPage(page);
+          } else if (theme === 'movies') {
+            result = await fetchMoviesPage(page);
+          } else if (theme === 'superheroes') {
+            result = await fetchSuperheroesPage(page);
+          } else if (theme === 'villains') {
+            result = await fetchVillainsPage(page);
+          } else if (theme === 'openings') {
+            result = await fetchOpeningsPage(page);
+          } else {
+            result = source === 'jikan'
+              ? await fetchJikanPage(page, theme)
+              : await fetchAniListPage(page, theme);
           }
-          if (syncControl.stopRequested) break;
 
-          updateSyncProgress(addedTotal, target, `Lade ${activeSource.toUpperCase()} (${state.theme === 'characters' ? 'Charaktere' : 'Anime'}) Seite ${page}...`);
-          let data;
-          try {
-            if (state.theme === 'characters') {
-              data = activeSource === 'jikan' ? await fetchJikanCharactersPage(page) : await fetchAniListCharactersPage(page);
-            } else {
-              data = activeSource === 'jikan' ? await fetchJikanPage(page) : await fetchAniListPage(page);
+          for (const item of result.items) {
+            if (!state.animeMap[item.id]) {
+              state.animeMap[item.id] = item;
+              state.unplaced.push(item.id);
+              loaded++;
+              if (loaded >= targetCount) break;
             }
-          } catch (err) {
-            if (activeSource === 'anilist' && String(err?.message || '').includes('429')) {
-              activeSource = 'jikan';
-              showToast('AniList begrenzt Anfragen – wechsle automatisch auf Jikan.');
-              await new Promise((r) => setTimeout(r, 1200));
-              continue;
-            }
-            throw err;
           }
-
-          for (const item of data.items) {
-            if (upsertFranchiseAnime(item, 'UNPLACED')) addedTotal++;
-            if (addedTotal >= target) break;
-          }
-
-          state.sync.fetched = addedTotal;
-          state.sync.target = target;
+          bar.style.width = `${Math.min(100, (loaded / targetCount) * 100)}%`;
           saveState();
           renderBoard();
-          updateSyncProgress(addedTotal, target, `Geladen: ${addedTotal} neue Franchises`);
-
-          if (!data.hasNext) break;
+          if (!result.hasNext) break;
           page++;
-          await new Promise((r) => setTimeout(r, activeSource === 'jikan' ? 1200 : 1400));
+          await new Promise((r) => setTimeout(r, source === 'jikan' && (theme === 'anime' || theme === 'characters' || theme === 'openings') ? 900 : 350));
         }
-        showToast(`Sync abgeschlossen: +${addedTotal} Franchises.`);
+        status.textContent = syncAbort ? `Gestoppt (${loaded} neu geladen).` : `Fertig (${loaded} neu geladen).`;
+        showToast(`${loaded} Einträge geladen.`);
       } catch (err) {
-        showToast('Sync-Fehler: ' + (err?.message || err), true);
+        status.textContent = `Fehler: ${err.message}`;
+        showToast(`Sync-Fehler: ${err.message}`, true);
       } finally {
-        syncControl.running = false;
-        syncControl.paused = false;
-        document.getElementById('syncStartBtn').disabled = false;
-        document.getElementById('syncPauseBtn').disabled = true;
-        document.getElementById('syncPauseBtn').textContent = 'Pause';
-        document.getElementById('syncStopBtn').disabled = true;
+        startBtn.disabled = false;
+        stopBtn.classList.add('hidden');
       }
     }
 
-    function exportJson() {
-      const payload = {
-        schemaVersion: 3,
-        exportedAt: new Date().toISOString(),
-        title: state.title,
-        tiers: state.tiers,
-        unplaced: state.unplaced,
-        animeMap: state.animeMap
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `crunchyroll-tierlist-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('JSON exportiert.');
-    }
-
-    function importJsonFile(file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          const next = createDefaultState();
-          next.title = typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title.trim() : next.title;
-          if (parsed.animeMap && typeof parsed.animeMap === 'object') {
-            for (const [k, v] of Object.entries(parsed.animeMap)) {
-              const norm = normalizeAnimeItem(v, k);
-              if (norm) next.animeMap[norm.id] = norm;
-            }
-          }
-          const seen = new Set();
-          for (const t of TIERS) {
-            next.tiers[t] = (parsed.tiers?.[t] || []).filter((id) => next.animeMap[id] && !seen.has(id) && seen.add(id));
-          }
-          next.unplaced = (parsed.unplaced || []).filter((id) => next.animeMap[id] && !seen.has(id) && seen.add(id));
-          for (const id of Object.keys(next.animeMap)) {
-            if (!seen.has(id)) next.unplaced.push(id);
-          }
-          state = next;
-          saveState();
-          renderBoard();
-          showToast('JSON erfolgreich geladen.');
-        } catch (err) {
-          showToast('Ungültige JSON-Datei: ' + (err?.message || err), true);
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function bindGlobalEvents() {
-      const on = (id, event, handler) => {
+    function bindStaticEvents() {
+      const on = (id, ev, fn) => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener(event, handler);
+        if (el) el.addEventListener(ev, fn);
       };
-
-      const toggleFullscreen = async (forceExit = false) => {
-        const board = document.getElementById('tierBoard');
-        const shouldExit = forceExit || document.body.classList.contains('tier-fullscreen');
-        if (shouldExit) {
-          document.body.classList.remove('tier-fullscreen');
-          if (document.fullscreenElement) {
-            try { await document.exitFullscreen(); } catch (_) {}
-          }
-          return;
-        }
-        document.body.classList.add('tier-fullscreen');
-        if (board && board.requestFullscreen) {
-          try { await board.requestFullscreen(); } catch (_) {}
-        }
-      };
-
-      on('fullscreenTierBtn', 'click', () => toggleFullscreen(false));
-      on('exitFullscreenTierBtn', 'click', () => toggleFullscreen(true));
-      on('randomFillBtn', 'click', () => fillTiersRandomly(8));
-      document.addEventListener('fullscreenchange', () => {
-        if (!document.fullscreenElement) {
-          document.body.classList.remove('tier-fullscreen');
-        }
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && document.body.classList.contains('tier-fullscreen')) {
-          toggleFullscreen(true);
-        }
-      });
 
       on('boardTitleInput', 'input', (e) => {
         state.title = e.target.value;
+        document.getElementById('fullscreenTitle').textContent = state.title;
         saveState();
-        const fsTitle = document.getElementById('fullscreenBoardTitle');
-        if (fsTitle) fsTitle.textContent = state.title || 'CAP Studios Anime Tier List';
+      });
+      on('themeSelect', 'change', (e) => {
+        state.theme = e.target.value;
+        saveState();
+        renderBoard();
+      });
+      on('syncCountSelect', 'change', (e) => {
+        document.getElementById('customCountInput').classList.toggle('hidden', e.target.value !== 'custom');
       });
       on('poolSearchInput', 'input', renderBoard);
-      on('poolThemeSelect', 'change', (e) => {
-        state.theme = e.target.value === 'characters' ? 'characters' : 'anime';
+      on('startSyncBtn', 'click', runSync);
+      on('stopSyncBtn', 'click', () => { syncAbort = true; });
+      on('fullscreenTierBtn', 'click', () => toggleFullscreen(false));
+      on('exitFullscreenTierBtn', 'click', () => toggleFullscreen(true));
+      on('addTierBtn', 'click', addCustomTier);
+      on('randomFillBtn', 'click', () => fillTiersRandomly(8));
+      on('randomPickBtn', 'click', openRandomPickModal);
+      on('closeRandomPickBtn', 'click', closeRandomPickModal);
+      on('rerollRandomPickBtn', 'click', openRandomPickModal);
+      on('placeRandomPickBtn', 'click', () => {
+        const id = currentRandomPickId;
+        closeRandomPickModal();
+        if (id) openMoveModal(id);
+      });
+      on('duelModeBtn', 'click', openDuelModal);
+      on('closeDuelBtn', 'click', closeDuelModal);
+      on('duelSkipBtn', 'click', pickNextDuelPair);
+      on('duelResetBtn', 'click', () => {
+        state.duelScores = {};
         saveState();
-        renderBoard();
-        showToast(state.theme === 'characters' ? 'Thema: Anime-Charaktere' : 'Thema: Anime');
+        pickNextDuelPair();
+        showToast('Duell-Punkte zurückgesetzt.');
       });
+      on('duelApplyBtn', 'click', applyDuelScoresToTiers);
 
-      on('syncTargetSelect', 'change', (e) => {
-        const customInput = document.getElementById('syncCustomCount');
-        if (customInput) customInput.classList.toggle('hidden', e.target.value !== 'custom');
-      });
-      on('syncStartBtn', 'click', runSync);
-      on('syncPauseBtn', 'click', () => {
-        syncControl.paused = !syncControl.paused;
-        const pauseBtn = document.getElementById('syncPauseBtn');
-        if (pauseBtn) pauseBtn.textContent = syncControl.paused ? 'Weiter' : 'Pause';
-      });
-      on('syncStopBtn', 'click', () => {
-        syncControl.stopRequested = true;
-      });
-
-      on('bulkImportBtn', 'click', () => {
-        const textarea = document.getElementById('bulkImportText');
-        const raw = (textarea?.value || '').trim();
-        if (!raw) return;
-        let added = 0;
-        try {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) {
-            for (const item of arr) {
-              if (typeof item === 'string') {
-                if (upsertFranchiseAnime({ title: item }, 'UNPLACED')) added++;
-              } else if (upsertFranchiseAnime(item, 'UNPLACED')) {
-                added++;
-              }
-            }
-          }
-        } catch (_) {
-          for (const line of raw.split(/\r?\n/)) {
-            const title = line.split(',')[0].trim();
-            if (title && upsertFranchiseAnime({ title }, 'UNPLACED')) added++;
-          }
-        }
+      on('closeTierEditBtn', 'click', closeTierEditModal);
+      on('deleteTierBtn', 'click', () => { if (editingTierKey) deleteTierRow(editingTierKey); });
+      on('resetTierStyleBtn', 'click', () => {
+        if (!editingTierKey) return;
+        if (state.tierMeta) delete state.tierMeta[editingTierKey];
         saveState();
+        closeTierEditModal();
         renderBoard();
-        showToast(`${added} Anime importiert.`);
       });
-
-      const customModal = document.getElementById('customModal');
-      on('addCustomBtn', 'click', () => {
-        if (!customModal) return;
-        customModal.classList.remove('hidden');
-        customModal.classList.add('flex');
-      });
-      on('closeCustomModalBtn', 'click', () => {
-        if (!customModal) return;
-        customModal.classList.add('hidden');
-        customModal.classList.remove('flex');
-      });
-      on('customAnimeForm', 'submit', (e) => {
-        e.preventDefault();
-        const title = (document.getElementById('customTitleInput')?.value || '').trim();
-        const cover = (document.getElementById('customCoverInput')?.value || '').trim();
-        const tier = document.getElementById('customTierSelect')?.value || 'UNPLACED';
-        if (!title) return;
-        upsertFranchiseAnime({ title, cover, theme: state.theme, source: 'custom' }, tier);
+      on('saveTierEditBtn', 'click', () => {
+        if (!editingTierKey) return;
+        state.tierMeta = state.tierMeta || {};
+        state.tierMeta[editingTierKey] = {
+          label: document.getElementById('tierLabelInput').value.trim() || editingTierKey,
+          color: document.getElementById('tierColorInput').value || '#38bdf8'
+        };
         saveState();
+        closeTierEditModal();
         renderBoard();
-        e.target.reset();
-        if (customModal) {
-          customModal.classList.add('hidden');
-          customModal.classList.remove('flex');
-        }
-        showToast(`"${title}" hinzugefügt.`);
       });
 
       on('closeMoveModalBtn', 'click', closeMoveModal);
-      on('doneMoveModalBtn', 'click', closeMoveModal);
+      on('moveToPoolBtn', 'click', () => {
+        if (!activeModalAnimeId) return;
+        if (state.animeMap[activeModalAnimeId]?.pinned) {
+          showToast('Zuerst Fest-Markierung lösen.', true);
+          return;
+        }
+        moveAnimeToTier(activeModalAnimeId, 'POOL');
+        closeMoveModal();
+      });
       on('togglePinAnimeBtn', 'click', () => {
         if (!activeModalAnimeId || !state.animeMap[activeModalAnimeId]) return;
         const anime = state.animeMap[activeModalAnimeId];
@@ -1226,37 +1520,97 @@
         saveState();
         renderBoard();
         openMoveModal(activeModalAnimeId);
-        showToast(anime.pinned ? `"${anime.title}" ist jetzt Fest.` : `"${anime.title}" ist nicht mehr Fest.`);
+      });
+      on('toggleFavAnimeBtn', 'click', () => {
+        if (!activeModalAnimeId || !state.animeMap[activeModalAnimeId]) return;
+        const anime = state.animeMap[activeModalAnimeId];
+        anime.favorite = !anime.favorite;
+        saveState();
+        renderBoard();
+        openMoveModal(activeModalAnimeId);
       });
       on('deleteAnimeBtn', 'click', () => {
         if (!activeModalAnimeId) return;
-        removeFromAllLocations(activeModalAnimeId);
-        delete state.animeMap[activeModalAnimeId];
+        const id = activeModalAnimeId;
+        getActiveTiers().forEach((t) => { state.tiers[t] = (state.tiers[t] || []).filter((x) => x !== id); });
+        state.unplaced = state.unplaced.filter((x) => x !== id);
+        delete state.animeMap[id];
         saveState();
         closeMoveModal();
         renderBoard();
       });
 
-      on('resetAllBtn', 'click', () => {
+      on('openCustomAddBtn', 'click', () => {
+        const m = document.getElementById('customAddModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+      on('closeCustomAddBtn', 'click', () => {
+        const m = document.getElementById('customAddModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+      on('saveCustomAddBtn', 'click', () => {
+        const title = document.getElementById('customTitleInput').value.trim();
+        const cover = document.getElementById('customCoverInput').value.trim();
+        if (!title) {
+          showToast('Bitte einen Titel eingeben.', true);
+          return;
+        }
+        const id = 'custom_' + Date.now();
+        state.animeMap[id] = { id, title, cover, theme: state.theme || 'anime' };
+        state.unplaced.unshift(id);
+        document.getElementById('customTitleInput').value = '';
+        document.getElementById('customCoverInput').value = '';
+        saveState();
+        renderBoard();
+        const m = document.getElementById('customAddModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        showToast(`"${title}" hinzugefügt.`);
+      });
+
+      on('exportJsonBtn', 'click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'cap-studios-tierlist.json';
+        a.click();
+      });
+      on('importJsonInput', 'change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            state = { ...createDefaultState(), ...parsed };
+            saveState();
+            renderBoard();
+            showToast('Backup importiert.');
+          } catch {
+            showToast('Ungültige JSON-Datei.', true);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      on('resetBoardBtn', 'click', () => {
         state = createDefaultState();
         saveState();
         renderBoard();
-        showToast('Zurückgesetzt.');
+        showToast('Alles wurde zurückgesetzt.');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.body.classList.contains('tier-fullscreen')) {
+          toggleFullscreen(true);
+        }
       });
     }
 
-    function init() {
-      state = loadState();
-      updateThemeSelect();
-      bindGlobalEvents();
-      renderBoard();
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init, { once: true });
-    } else {
-      init();
-    }
+    bindStaticEvents();
+    renderBoard();
   </script>
 </body>
 </html>
