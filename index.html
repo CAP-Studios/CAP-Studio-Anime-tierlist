@@ -445,6 +445,17 @@
 
       <!-- Visuelle Themen-Auswahl -->
       <div id="themeSelectorGrid" class="theme-grid"></div>
+      <div id="animeSubFilter" class="hidden flex-wrap items-center gap-2 pt-1">
+        <span class="text-[11px] font-semibold text-slate-400 mr-1">Kategorie:</span>
+        <button type="button" data-anime-sub="all" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Alle</button>
+        <button type="button" data-anime-sub="isekai" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Isekai</button>
+        <button type="button" data-anime-sub="action" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Action</button>
+        <button type="button" data-anime-sub="romance" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Romance</button>
+        <button type="button" data-anime-sub="fantasy" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Fantasy</button>
+        <button type="button" data-anime-sub="comedy" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Comedy</button>
+        <button type="button" data-anime-sub="horror" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Horror</button>
+        <button type="button" data-anime-sub="slice" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Slice of Life</button>
+      </div>
       <div id="characterSubFilter" class="hidden flex-wrap items-center gap-2 pt-1">
         <span class="text-[11px] font-semibold text-slate-400 mr-1">Filter:</span>
         <button type="button" data-char-sub="all" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Alle</button>
@@ -580,7 +591,7 @@
       </div>
       <div id="randomPickContent" class="space-y-3"></div>
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-        <button type="button" id="rerollRandomPickBtn" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold">Nochmal drehen</button>
+        <button type="button" id="rerollRandomPickBtn" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/30 text-rose-200 text-xs font-semibold">Entfernen</button>
         <button type="button" id="placeRandomPickBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#7dd3fc] to-[#38bdf8] text-[#050811] text-xs font-bold">Einordnen</button>
       </div>
     </div>
@@ -652,6 +663,7 @@
       return {
         title: 'CAP Studios Tier List',
         theme: 'anime',
+        animeSubFilter: 'all',
         charSubFilter: 'all',
         tierOrder: [...DEFAULT_TIERS],
         tierMeta: {},
@@ -797,6 +809,23 @@
         sourceEl.classList.toggle('hidden', !usesAnimeApi);
       }
 
+      // Unterauswahl für Anime (z. B. Isekai) ein-/ausblenden
+      const animeSubBar = document.getElementById('animeSubFilter');
+      if (animeSubBar) {
+        const isAnime = activeTheme === 'anime';
+        animeSubBar.classList.toggle('hidden', !isAnime);
+        animeSubBar.classList.toggle('flex', isAnime);
+        const activeAnimeSub = state.animeSubFilter || 'all';
+        animeSubBar.querySelectorAll('[data-anime-sub]').forEach((btn) => {
+          const isSelected = btn.dataset.animeSub === activeAnimeSub;
+          btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            isSelected
+              ? 'bg-sky-500/25 border-sky-400 text-sky-200 shadow-sm shadow-sky-500/25'
+              : 'bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-slate-300'
+          }`;
+        });
+      }
+
       // Unterauswahl für Charaktere ein-/ausblenden
       const subBar = document.getElementById('characterSubFilter');
       if (subBar) {
@@ -841,11 +870,22 @@
 
       const query = (document.getElementById('poolSearchInput').value || '').trim().toLowerCase();
       const activeTheme = state.theme || 'anime';
+      const animeSub = state.animeSubFilter || 'all';
       const charSub = state.charSubFilter || 'all';
       const poolIds = state.unplaced.filter((id) => {
         const item = state.animeMap[id];
         if (!item) return false;
         if ((item.theme || 'anime') !== activeTheme) return false;
+        if (activeTheme === 'anime' && animeSub !== 'all') {
+          const tags = Array.isArray(item.genres) ? item.genres.map((x) => String(x).toLowerCase()) : [];
+          if (animeSub === 'isekai' && !tags.includes('isekai')) return false;
+          if (animeSub === 'action' && !tags.includes('action')) return false;
+          if (animeSub === 'romance' && !tags.includes('romance')) return false;
+          if (animeSub === 'fantasy' && !tags.includes('fantasy')) return false;
+          if (animeSub === 'comedy' && !tags.includes('comedy')) return false;
+          if (animeSub === 'horror' && !tags.includes('horror')) return false;
+          if (animeSub === 'slice' && !tags.includes('slice of life')) return false;
+        }
         if (activeTheme === 'characters' && charSub !== 'all') {
           const g = String(item.gender || '').toLowerCase();
           const r = String(item.role || '').toUpperCase();
@@ -1195,24 +1235,57 @@
 
     function applyDuelScoresToTiers() {
       const tiers = getActiveTiers();
-      const scored = Object.entries(state.duelScores).filter(([id, s]) => state.animeMap[id] && !state.animeMap[id].pinned && s.matches > 0);
+      const scored = Object.keys(state.duelScores || {})
+        .filter((id) => state.animeMap[id] && state.duelScores[id].matches > 0)
+        .map((id) => ({
+          id,
+          rate: state.duelScores[id].wins / state.duelScores[id].matches
+        }))
+        .sort((a, b) => b.rate - a.rate);
+
       if (!scored.length) {
-        showToast('Erst ein paar Duelle spielen.', true);
+        showToast('Bitte zuerst mindestens ein Duell spielen.', true);
         return;
       }
-      scored.sort((a, b) => (b[1].wins / b[1].matches) - (a[1].wins / a[1].matches));
-      scored.forEach(([id], idx) => {
+
+      scored.forEach((entry, idx) => {
         const tierIdx = Math.min(tiers.length - 1, Math.floor((idx / scored.length) * tiers.length));
-        moveAnimeToTier(id, tiers[tierIdx]);
+        const targetTier = tiers[tierIdx];
+        if (!state.animeMap[entry.id].pinned) {
+          tiers.forEach((t) => {
+            state.tiers[t] = (state.tiers[t] || []).filter((x) => x !== entry.id);
+          });
+          state.unplaced = state.unplaced.filter((x) => x !== entry.id);
+          state.tiers[targetTier] = state.tiers[targetTier] || [];
+          state.tiers[targetTier].push(entry.id);
+        }
       });
+
+      saveState();
       closeDuelModal();
+      renderBoard();
       showToast(`${scored.length} Einträge nach Duell-Ergebnis einsortiert.`);
     }
 
-    async function fetchAniListPage(page, theme, charSub = 'all') {
+    async function fetchAniListPage(page, theme, charSub = 'all', animeSub = 'all') {
+      const animeGenreMap = {
+        action: 'Action',
+        romance: 'Romance',
+        fantasy: 'Fantasy',
+        comedy: 'Comedy',
+        horror: 'Horror',
+        slice: 'Slice of Life'
+      };
+      let mediaArgs = 'type: ANIME, sort: POPULARITY_DESC';
+      if (animeSub === 'isekai') {
+        mediaArgs += ', tag_in: ["Isekai"]';
+      } else if (animeGenreMap[animeSub]) {
+        mediaArgs += `, genre_in: ["${animeGenreMap[animeSub]}"]`;
+      }
+
       const query = theme === 'characters'
         ? `query ($page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage } characters(sort: FAVOURITES_DESC) { id name { full } gender image { large } media(page: 1, perPage: 1, sort: POPULARITY_DESC) { edges { characterRole } } } } }`
-        : `query ($page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage } media(type: ANIME, sort: POPULARITY_DESC) { id title { romaji english } coverImage { large } } } }`;
+        : `query ($page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage } media(${mediaArgs}) { id title { romaji english } coverImage { large } genres tags { name } } } }`;
       for (let attempt = 0; attempt < 6; attempt++) {
         try {
           const res = await fetch('https://graphql.anilist.co', {
@@ -1243,7 +1316,11 @@
                 id: `al_a_${m.id}`,
                 title: m.title?.english || m.title?.romaji || 'Unbekannt',
                 cover: m.coverImage?.large || '',
-                theme: 'anime'
+                theme: 'anime',
+                genres: [
+                  ...(Array.isArray(m.genres) ? m.genres : []),
+                  ...(Array.isArray(m.tags) ? m.tags.map((t) => t.name) : [])
+                ]
               }));
 
           // Bei Charakter-Unterkategorien direkt nur passende Einträge zurückgeben
@@ -1324,8 +1401,11 @@
       if (statusEl) statusEl.textContent = 'Sync läuft...';
 
       let totalAdded = 0;
+      const animeSub = state.animeSubFilter || 'all';
       const charSub = state.charSubFilter || 'all';
-      const pageKey = `${theme}_${source}_${charSub}`;
+      const pageKey = theme === 'anime'
+        ? `${theme}_${source}_${animeSub}`
+        : `${theme}_${source}_${charSub}`;
       state.syncPages = state.syncPages || {};
       let page = Number(state.syncPages[pageKey]) || 1;
       let hasNext = true;
@@ -1338,15 +1418,16 @@
 
           if (theme === 'anime' || theme === 'characters') {
             try {
-              result = (source === 'jikan' && (theme !== 'characters' || charSub === 'all'))
+              const forceAniList = (theme === 'characters' && charSub !== 'all') || (theme === 'anime' && animeSub !== 'all');
+              result = (source === 'jikan' && !forceAniList)
                 ? await fetchJikanPage(page, theme)
-                : await fetchAniListPage(page, theme, charSub);
+                : await fetchAniListPage(page, theme, charSub, animeSub);
               consecutiveErrors = 0;
             } catch (primaryErr) {
               try {
                 // Automatischer Fallback zur jeweils anderen API
                 result = source === 'jikan'
-                  ? await fetchAniListPage(page, theme, charSub)
+                  ? await fetchAniListPage(page, theme, charSub, animeSub)
                   : await fetchJikanPage(page, theme);
                 consecutiveErrors = 0;
               } catch (fallbackErr) {
@@ -1495,6 +1576,13 @@
         saveState();
         renderBoard();
       });
+      document.querySelectorAll('[data-anime-sub]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.animeSubFilter = btn.dataset.animeSub;
+          saveState();
+          renderBoard();
+        });
+      });
       document.querySelectorAll('[data-char-sub]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.charSubFilter = btn.dataset.charSub;
@@ -1514,7 +1602,21 @@
       on('randomFillBtn', 'click', () => fillTiersRandomly(8));
       on('randomPickBtn', 'click', openRandomPickModal);
       on('closeRandomPickBtn', 'click', closeRandomPickModal);
-      on('rerollRandomPickBtn', 'click', openRandomPickModal);
+      on('rerollRandomPickBtn', 'click', () => {
+        if (!currentRandomPickId) return;
+        const id = currentRandomPickId;
+        const title = state.animeMap[id]?.title || 'Eintrag';
+        getActiveTiers().forEach((t) => {
+          state.tiers[t] = (state.tiers[t] || []).filter((x) => x !== id);
+        });
+        state.unplaced = state.unplaced.filter((x) => x !== id);
+        delete state.animeMap[id];
+        currentRandomPickId = null;
+        saveState();
+        renderBoard();
+        closeRandomPickModal();
+        showToast(`"${title}" aus dem Pool entfernt.`);
+      });
       on('placeRandomPickBtn', 'click', () => {
         const id = currentRandomPickId;
         closeRandomPickModal();
