@@ -1209,275 +1209,273 @@
       showToast(`${scored.length} Einträge nach Duell-Ergebnis einsortiert.`);
     }
 
-    function toggleFullscreen(forceExit = false) {
-      const isFs = document.body.classList.contains('tier-fullscreen');
-      if (forceExit || isFs) {
-        document.body.classList.remove('tier-fullscreen');
-        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      } else {
-        document.body.classList.add('tier-fullscreen');
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      }
-    }
-
-    async function fetchAniListPage(page, theme) {
+    async function fetchAniListPage(page, theme, charSub = 'all') {
       const query = theme === 'characters'
         ? `query ($page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage } characters(sort: FAVOURITES_DESC) { id name { full } gender image { large } media(page: 1, perPage: 1, sort: POPULARITY_DESC) { edges { characterRole } } } } }`
         : `query ($page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage } media(type: ANIME, sort: POPULARITY_DESC) { id title { romaji english } coverImage { large } } } }`;
-      const res = await fetch('https://graphql.anilist.co', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ query, variables: { page } })
-      });
-      if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
-      const json = await res.json();
-      const pageData = json.data.Page;
-      const items = theme === 'characters'
-        ? pageData.characters.map((c) => ({
-            id: `al_c_${c.id}`,
-            title: c.name.full,
-            cover: c.image?.large || '',
-            theme: 'characters',
-            gender: c.gender || '',
-            role: c.media?.edges?.[0]?.characterRole || ''
-          }))
-        : pageData.media.map((m) => ({ id: `al_a_${m.id}`, title: m.title.english || m.title.romaji, cover: m.coverImage?.large || '', theme: 'anime' }));
-      return { items, hasNext: pageData.pageInfo.hasNextPage };
+      for (let attempt = 0; attempt < 6; attempt++) {
+        try {
+          const res = await fetch('https://graphql.anilist.co', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ query, variables: { page } })
+          });
+          if (res.status === 429) {
+            const retryAfter = Number(res.headers.get('Retry-After')) || 0;
+            const waitMs = retryAfter > 0 ? retryAfter * 1000 : 2500 * (attempt + 1);
+            await new Promise((r) => setTimeout(r, waitMs));
+            continue;
+          }
+          if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
+          const json = await res.json();
+          const pageData = json?.data?.Page;
+          if (!pageData) throw new Error('AniList leere Antwort');
+          let items = theme === 'characters'
+            ? (pageData.characters || []).map((c) => ({
+                id: `al_c_${c.id}`,
+                title: c.name?.full || 'Unbekannt',
+                cover: c.image?.large || '',
+                theme: 'characters',
+                gender: c.gender || '',
+                role: c.media?.edges?.[0]?.characterRole || ''
+              }))
+            : (pageData.media || []).map((m) => ({
+                id: `al_a_${m.id}`,
+                title: m.title?.english || m.title?.romaji || 'Unbekannt',
+                cover: m.coverImage?.large || '',
+                theme: 'anime'
+              }));
+
+          // Bei Charakter-Unterkategorien direkt nur passende Einträge zurückgeben
+          if (theme === 'characters' && charSub && charSub !== 'all') {
+            items = items.filter((item) => {
+              const g = String(item.gender || '').toLowerCase();
+              const r = String(item.role || '').toUpperCase();
+              if (charSub === 'main') return r === 'MAIN';
+              if (charSub === 'supporting') return r === 'SUPPORTING';
+              if (charSub === 'male') return g === 'male';
+              if (charSub === 'female' || charSub === 'waifu') return g === 'female';
+              return true;
+            });
+          }
+          return { items, hasNext: Boolean(pageData.pageInfo?.hasNextPage) };
+        } catch (err) {
+          if (attempt === 5) throw err;
+          await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+        }
+      }
+      return { items: [], hasNext: false };
     }
 
     async function fetchJikanPage(page, theme) {
       const endpoint = theme === 'characters'
         ? `https://api.jikan.moe/v4/top/characters?page=${page}`
         : `https://api.jikan.moe/v4/top/anime?page=${page}`;
-      const res = await fetch(endpoint);
-      if (!res.ok) throw new Error(`Jikan HTTP ${res.status}`);
-      const json = await res.json();
-      const items = theme === 'characters'
-        ? json.data.map((c) => ({ id: `jk_c_${c.mal_id}`, title: c.name, cover: c.images?.jpg?.image_url || '', theme: 'characters' }))
-        : json.data.map((a) => ({ id: `jk_a_${a.mal_id}`, title: a.title_english || a.title, cover: a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || '', theme: 'anime' }));
-      return { items, hasNext: Boolean(json.pagination?.has_next_page) };
-    }
-
-    async function fetchPokemonPage(page) {
-      const limit = 50;
-      const offset = (page - 1) * limit;
-      const res = await fetch(`https://pokeapi.co/api/v2/pokemon?limit=${limit}&offset=${offset}`);
-      if (!res.ok) throw new Error(`PokéAPI HTTP ${res.status}`);
-      const json = await res.json();
-      const items = (json.results || []).map((p) => {
-        const match = p.url.match(/\/pokemon\/(\d+)\//);
-        const dexId = match ? match[1] : '';
-        const name = p.name.charAt(0).toUpperCase() + p.name.slice(1);
-        return {
-          id: `pk_${dexId || p.name}`,
-          title: dexId ? `#${dexId} ${name}` : name,
-          cover: dexId ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${dexId}.png` : '',
-          theme: 'pokemon'
-        };
-      });
-      return { items, hasNext: Boolean(json.next) };
-    }
-
-    async function fetchGamesPage(page) {
-      const pageIdx = page - 1;
-      const res = await fetch(`https://www.cheapshark.com/api/1.0/deals?pageSize=60&pageNumber=${pageIdx}`);
-      if (!res.ok) throw new Error(`Games API HTTP ${res.status}`);
-      const json = await res.json();
-      const seen = new Set();
-      const items = [];
-      for (const g of json) {
-        const key = String(g.gameID || g.title);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        items.push({
-          id: `gm_${key}`,
-          title: g.title,
-          cover: g.thumb || '',
-          theme: 'games'
-        });
-      }
-      return { items, hasNext: Array.isArray(json) && json.length >= 60 };
-    }
-
-    async function fetchMoviesPage(page) {
-      const res = await fetch(`https://api.tvmaze.com/shows?page=${page - 1}`);
-      if (!res.ok) {
-        if (res.status === 404) return { items: [], hasNext: false };
-        throw new Error(`TVmaze HTTP ${res.status}`);
-      }
-      const json = await res.json();
-      const items = (json || []).map((s) => ({
-        id: `mv_${s.id}`,
-        title: s.name,
-        cover: s.image?.medium || s.image?.original || '',
-        theme: 'movies'
-      }));
-      return { items, hasNext: Array.isArray(json) && json.length > 0 };
-    }
-
-    async function fetchSuperheroesPage(page) {
-      if (page > 1) return { items: [], hasNext: false };
-      const res = await fetch('https://akabab.github.io/superhero-api/api/all.json');
-      if (!res.ok) throw new Error(`Superhero API HTTP ${res.status}`);
-      const json = await res.json();
-      const items = (json || []).map((h) => ({
-        id: `sh_${h.id}`,
-        title: h.name,
-        cover: h.images?.md || h.images?.sm || h.images?.lg || '',
-        theme: 'superheroes'
-      }));
-      return { items, hasNext: false };
-    }
-
-    async function fetchVillainsPage(page) {
-      if (page > 1) return { items: [], hasNext: false };
-      const curated = [
-        { id: 'vl_johan', title: 'Johan Liebert (Monster)', cover: 'https://cdn.myanimelist.net/images/characters/12/49134.jpg', theme: 'villains' },
-        { id: 'vl_dio', title: 'DIO (JoJo)', cover: 'https://cdn.myanimelist.net/images/characters/11/285457.jpg', theme: 'villains' },
-        { id: 'vl_griffith', title: 'Griffith (Berserk)', cover: 'https://cdn.myanimelist.net/images/characters/11/510982.jpg', theme: 'villains' },
-        { id: 'vl_frieza', title: 'Frieza (Dragon Ball)', cover: 'https://cdn.myanimelist.net/images/characters/9/111315.jpg', theme: 'villains' },
-        { id: 'vl_madara', title: 'Madara Uchiha (Naruto)', cover: 'https://cdn.myanimelist.net/images/characters/9/181325.jpg', theme: 'villains' },
-        { id: 'vl_aizen', title: 'Sosuke Aizen (Bleach)', cover: 'https://cdn.myanimelist.net/images/characters/5/105995.jpg', theme: 'villains' },
-        { id: 'vl_sukuna', title: 'Ryomen Sukuna (JJK)', cover: 'https://cdn.myanimelist.net/images/characters/14/426619.jpg', theme: 'villains' },
-        { id: 'vl_light', title: 'Light Yagami (Death Note)', cover: 'https://cdn.myanimelist.net/images/characters/6/63870.jpg', theme: 'villains' },
-        { id: 'vl_hisoka', title: 'Hisoka Morow (HxH)', cover: 'https://cdn.myanimelist.net/images/characters/10/167247.jpg', theme: 'villains' },
-        { id: 'vl_makima', title: 'Makima (Chainsaw Man)', cover: 'https://cdn.myanimelist.net/images/characters/4/484770.jpg', theme: 'villains' },
-        { id: 'vl_bondrewd', title: 'Bondrewd (Made in Abyss)', cover: 'https://cdn.myanimelist.net/images/characters/7/346431.jpg', theme: 'villains' },
-        { id: 'vl_vader', title: 'Darth Vader', cover: 'https://placehold.co/300x420/1e1b4b/f8fafc?text=Darth+Vader', theme: 'villains' },
-        { id: 'vl_joker', title: 'The Joker', cover: 'https://placehold.co/300x420/3f1d2e/facc15?text=Joker', theme: 'villains' },
-        { id: 'vl_thanos', title: 'Thanos', cover: 'https://placehold.co/300x420/2e1065/e9d5ff?text=Thanos', theme: 'villains' },
-        { id: 'vl_homelander', title: 'Homelander', cover: 'https://placehold.co/300x420/0f172a/38bdf8?text=Homelander', theme: 'villains' },
-        { id: 'vl_sauron', title: 'Sauron', cover: 'https://placehold.co/300x420/450a0a/fb923c?text=Sauron', theme: 'villains' }
-      ];
-      try {
-        const res = await fetch('https://graphql.anilist.co', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            query: 'query { Page(page: 1, perPage: 25) { characters(search: "Villain", sort: FAVOURITES_DESC) { id name { full } image { large } } } }'
-          })
-        });
-        if (res.ok) {
-          const json = await res.json();
-          const apiItems = (json?.data?.Page?.characters || []).map((c) => ({
-            id: `vl_al_${c.id}`,
-            title: c.name.full,
-            cover: c.image?.large || '',
-            theme: 'villains'
-          }));
-          const merged = [...curated];
-          const seen = new Set(merged.map((x) => x.title.toLowerCase()));
-          for (const it of apiItems) {
-            if (!seen.has(it.title.toLowerCase())) {
-              seen.add(it.title.toLowerCase());
-              merged.push(it);
-            }
+      for (let attempt = 0; attempt < 6; attempt++) {
+        try {
+          const res = await fetch(endpoint);
+          if (res.status === 429) {
+            const retryAfter = Number(res.headers.get('Retry-After')) || 0;
+            const waitMs = retryAfter > 0 ? retryAfter * 1000 : 2500 * (attempt + 1);
+            await new Promise((r) => setTimeout(r, waitMs));
+            continue;
           }
-          return { items: merged, hasNext: false };
+          if (!res.ok) throw new Error(`Jikan HTTP ${res.status}`);
+          const json = await res.json();
+          const list = Array.isArray(json.data) ? json.data : [];
+          const items = theme === 'characters'
+            ? list.map((c) => ({ id: `jk_c_${c.mal_id}`, title: c.name || 'Unbekannt', cover: c.images?.jpg?.image_url || '', theme: 'characters' }))
+            : list.map((a) => ({ id: `jk_a_${a.mal_id}`, title: a.title_english || a.title || 'Unbekannt', cover: a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || '', theme: 'anime' }));
+          return { items, hasNext: Boolean(json.pagination?.has_next_page) };
+        } catch (err) {
+          if (attempt === 5) throw err;
+          await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
         }
-      } catch {
-        // Fallback auf kuratierte Liste
       }
-      return { items: curated, hasNext: false };
+      return { items: [], hasNext: false };
     }
 
-    async function fetchOpeningsPage(page) {
-      if (page > 1) return { items: [], hasNext: false };
-      const fallback = [
-        { id: 'op_1', title: 'Gurenge – LiSA (Demon Slayer OP 1)', cover: 'https://cdn.myanimelist.net/images/anime/1286/99889.jpg', theme: 'openings' },
-        { id: 'op_2', title: 'Kick Back – Kenshi Yonezu (Chainsaw Man OP)', cover: 'https://cdn.myanimelist.net/images/anime/1806/126216.jpg', theme: 'openings' },
-        { id: 'op_3', title: 'Idol – YOASOBI (Oshi no Ko OP)', cover: 'https://cdn.myanimelist.net/images/anime/1812/134736.jpg', theme: 'openings' },
-        { id: 'op_4', title: 'Unravel – TK (Tokyo Ghoul OP 1)', cover: 'https://cdn.myanimelist.net/images/anime/5/64449.jpg', theme: 'openings' },
-        { id: 'op_5', title: 'Guren no Yumiya – Linked Horizon (AoT OP 1)', cover: 'https://cdn.myanimelist.net/images/anime/10/47347.jpg', theme: 'openings' },
-        { id: 'op_6', title: 'Kaikai Kitan – Eve (JJK OP 1)', cover: 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg', theme: 'openings' },
-        { id: 'op_7', title: 'Cruel Angel’s Thesis – Yoko Takahashi (Eva OP)', cover: 'https://cdn.myanimelist.net/images/anime/1314/108941.jpg', theme: 'openings' },
-        { id: 'op_8', title: 'Blue Bird – Ikimonogakari (Naruto OP 3)', cover: 'https://cdn.myanimelist.net/images/anime/1565/111826.jpg', theme: 'openings' },
-        { id: 'op_9', title: 'Crossing Field – LiSA (SAO OP 1)', cover: 'https://cdn.myanimelist.net/images/anime/11/39717.jpg', theme: 'openings' },
-        { id: 'op_10', title: 'Anytime Anywhere – milet (Frieren ED 1)', cover: 'https://cdn.myanimelist.net/images/anime/1015/138006.jpg', theme: 'openings' },
-        { id: 'op_11', title: 'Lost in Paradise – ALI (JJK ED 1)', cover: 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg', theme: 'openings' },
-        { id: 'op_12', title: 'Komm, süsser Tod (EoE ED)', cover: 'https://cdn.myanimelist.net/images/anime/1404/98182.jpg', theme: 'openings' }
-      ];
-      try {
-        const res = await fetch('https://api.jikan.moe/v4/top/anime?page=1');
-        if (res.ok) {
-          const json = await res.json();
-          const topItems = (json.data || []).slice(0, 12).map((a) => ({
-            id: `op_jk_${a.mal_id}`,
-            title: `${a.title_english || a.title} – OP/ED`,
-            cover: a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || '',
-            theme: 'openings'
-          }));
-          return { items: [...fallback, ...topItems], hasNext: false };
-        }
-      } catch {
-        // Fallback auf kuratierte Liste
-      }
-      return { items: fallback, hasNext: false };
+    function addItemsToPool(items) {
+      let added = 0;
+      items.forEach((item) => {
+        if (!item || !item.id || state.animeMap[item.id]) return;
+        state.animeMap[item.id] = item;
+        if (!state.unplaced.includes(item.id)) state.unplaced.push(item.id);
+        added++;
+      });
+      return added;
     }
 
     async function runSync() {
-      const source = document.getElementById('apiSourceSelect').value;
-      const theme = document.getElementById('themeSelect').value;
-      const sel = document.getElementById('syncCountSelect').value;
-      const targetCount = sel === 'custom'
-        ? Math.max(1, parseInt(document.getElementById('customCountInput').value || '100', 10))
-        : parseInt(sel, 10);
+      const theme = state.theme || 'anime';
+      const source = document.getElementById('apiSourceSelect')?.value || 'anilist';
+      const countSelect = document.getElementById('syncCountSelect')?.value || '100';
+      const customVal = Number(document.getElementById('customCountInput')?.value || 100);
+      const targetCount = countSelect === 'custom' ? Math.max(1, Math.min(10000, customVal)) : Number(countSelect);
+
+      const statusEl = document.getElementById('syncStatusText');
+      const progressBar = document.getElementById('syncProgressBar');
+      const startBtn = document.getElementById('startSyncBtn');
+      const stopBtn = document.getElementById('stopSyncBtn');
 
       syncAbort = false;
-      const status = document.getElementById('syncStatusText');
-      const bar = document.getElementById('syncProgressBar');
-      const stopBtn = document.getElementById('stopSyncBtn');
-      const startBtn = document.getElementById('startSyncBtn');
-      startBtn.disabled = true;
-      stopBtn.classList.remove('hidden');
+      if (startBtn) startBtn.disabled = true;
+      if (stopBtn) stopBtn.classList.remove('hidden');
+      if (statusEl) statusEl.textContent = 'Sync läuft...';
 
-      let loaded = 0;
-      let page = 1;
+      let totalAdded = 0;
+      const charSub = state.charSubFilter || 'all';
+      const pageKey = `${theme}_${source}_${charSub}`;
+      state.syncPages = state.syncPages || {};
+      let page = Number(state.syncPages[pageKey]) || 1;
+      let hasNext = true;
+      let consecutiveErrors = 0;
+      let pagesWithoutNew = 0;
+
       try {
-        while (loaded < targetCount && !syncAbort) {
-          status.textContent = `Lade Seite ${page} (${loaded}/${targetCount})...`;
-          let result;
-          if (theme === 'pokemon') {
-            result = await fetchPokemonPage(page);
+        while (!syncAbort && hasNext && totalAdded < targetCount) {
+          let result = { items: [], hasNext: false };
+
+          if (theme === 'anime' || theme === 'characters') {
+            try {
+              result = (source === 'jikan' && (theme !== 'characters' || charSub === 'all'))
+                ? await fetchJikanPage(page, theme)
+                : await fetchAniListPage(page, theme, charSub);
+              consecutiveErrors = 0;
+            } catch (primaryErr) {
+              try {
+                // Automatischer Fallback zur jeweils anderen API
+                result = source === 'jikan'
+                  ? await fetchAniListPage(page, theme, charSub)
+                  : await fetchJikanPage(page, theme);
+                consecutiveErrors = 0;
+              } catch (fallbackErr) {
+                consecutiveErrors++;
+                if (statusEl) statusEl.textContent = `Warte kurz... (Versuch ${consecutiveErrors}/5 · ${totalAdded}/${targetCount})`;
+                if (consecutiveErrors >= 5) {
+                  throw fallbackErr;
+                }
+                await new Promise((r) => setTimeout(r, 2500 * consecutiveErrors));
+                continue;
+              }
+            }
+          } else if (theme === 'pokemon') {
+            const offset = (page - 1) * 50;
+            const res = await fetch(`https://pokeapi.co/api/v2/pokemon?limit=50&offset=${offset}`);
+            const json = await res.json();
+            const list = Array.isArray(json.results) ? json.results : [];
+            result.items = list.map((p) => {
+              const idNum = p.url.split('/').filter(Boolean).pop();
+              return {
+                id: `poke_${idNum}`,
+                title: p.name.charAt(0).toUpperCase() + p.name.slice(1),
+                cover: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${idNum}.png`,
+                theme: 'pokemon'
+              };
+            });
+            result.hasNext = Boolean(json.next);
           } else if (theme === 'games') {
-            result = await fetchGamesPage(page);
+            const res = await fetch(`https://www.cheapshark.com/api/1.0/deals?pageNumber=${page - 1}&pageSize=50`);
+            const list = await res.json();
+            result.items = (Array.isArray(list) ? list : []).map((g) => ({
+              id: `game_${g.gameID}`,
+              title: g.title || 'Spiel',
+              cover: g.thumb || '',
+              theme: 'games'
+            }));
+            result.hasNext = list.length >= 50;
           } else if (theme === 'movies') {
-            result = await fetchMoviesPage(page);
+            const res = await fetch(`https://api.tvmaze.com/shows?page=${page - 1}`);
+            if (!res.ok) break;
+            const list = await res.json();
+            result.items = (Array.isArray(list) ? list : []).map((m) => ({
+              id: `mov_${m.id}`,
+              title: m.name || 'Serie/Film',
+              cover: m.image?.medium || m.image?.original || '',
+              theme: 'movies'
+            }));
+            result.hasNext = list.length > 0;
           } else if (theme === 'superheroes') {
-            result = await fetchSuperheroesPage(page);
+            const res = await fetch('https://akabab.github.io/superhero-api/api/all.json');
+            const list = await res.json();
+            result.items = (Array.isArray(list) ? list : []).slice(0, targetCount).map((h) => ({
+              id: `hero_${h.id}`,
+              title: h.name || 'Superheld',
+              cover: h.images?.md || h.images?.sm || '',
+              theme: 'superheroes'
+            }));
+            result.hasNext = false;
           } else if (theme === 'villains') {
-            result = await fetchVillainsPage(page);
+            const curated = [
+              { id: 'vil_1', title: 'Aizen Sosuke', cover: '', theme: 'villains' },
+              { id: 'vil_2', title: 'Madara Uchiha', cover: '', theme: 'villains' },
+              { id: 'vil_3', title: 'Frieza', cover: '', theme: 'villains' },
+              { id: 'vil_4', title: 'Johan Liebert', cover: '', theme: 'villains' },
+              { id: 'vil_5', title: 'Joker', cover: '', theme: 'villains' },
+              { id: 'vil_6', title: 'Darth Vader', cover: '', theme: 'villains' }
+            ];
+            result = { items: curated, hasNext: false };
           } else if (theme === 'openings') {
-            result = await fetchOpeningsPage(page);
-          } else {
-            result = source === 'jikan'
-              ? await fetchJikanPage(page, theme)
-              : await fetchAniListPage(page, theme);
+            const curated = [
+              { id: 'op_1', title: 'Unravel (Tokyo Ghoul)', cover: '', theme: 'openings' },
+              { id: 'op_2', title: 'Gurenge (Demon Slayer)', cover: '', theme: 'openings' },
+              { id: 'op_3', title: 'Kick Back (Chainsaw Man)', cover: '', theme: 'openings' },
+              { id: 'op_4', title: 'Idol (Oshi no Ko)', cover: '', theme: 'openings' },
+              { id: 'op_5', title: 'Blue Bird (Naruto Shippuden)', cover: '', theme: 'openings' },
+              { id: 'op_6', title: 'Cruel Angel\'s Thesis (Eva)', cover: '', theme: 'openings' }
+            ];
+            result = { items: curated, hasNext: false };
           }
 
-          for (const item of result.items) {
-            if (!state.animeMap[item.id]) {
-              state.animeMap[item.id] = item;
-              state.unplaced.push(item.id);
-              loaded++;
-              if (loaded >= targetCount) break;
-            }
+          if (!result || !Array.isArray(result.items)) {
+            pagesWithoutNew++;
+            if (pagesWithoutNew >= 40) break;
+            page++;
+            if (statusEl) statusEl.textContent = `Überspringe Seite ${page - 1}... (${totalAdded} / ${targetCount})`;
+            await new Promise((r) => setTimeout(r, 800));
+            continue;
           }
-          bar.style.width = `${Math.min(100, (loaded / targetCount) * 100)}%`;
-          saveState();
-          renderBoard();
-          if (!result.hasNext) break;
+
+          const remaining = targetCount - totalAdded;
+          const addedNow = addItemsToPool(result.items.slice(0, remaining));
+          totalAdded += addedNow;
+          hasNext = result.hasNext;
           page++;
-          await new Promise((r) => setTimeout(r, source === 'jikan' && (theme === 'anime' || theme === 'characters' || theme === 'openings') ? 900 : 350));
+          state.syncPages[pageKey] = page;
+
+          if (addedNow === 0) {
+            pagesWithoutNew++;
+            // Erst abbrechen, wenn die API wirklich keine weiteren Seiten hat oder 40 Seiten am Stück nichts Neues bringen
+            if (!hasNext || pagesWithoutNew >= 40) break;
+          } else {
+            pagesWithoutNew = 0;
+          }
+
+          const pct = Math.min(100, Math.round((totalAdded / targetCount) * 100));
+          if (progressBar) progressBar.style.width = `${pct}%`;
+          if (statusEl) statusEl.textContent = `Seite ${page - 1} · ${totalAdded} / ${targetCount} geladen`;
+
+          // Nicht bei jeder einzelnen Seite komplett neu zeichnen/speichern (schont Browser bei 500–5000 Einträgen)
+          if (addedNow > 0 && (page % 3 === 0 || totalAdded >= targetCount)) {
+            saveState();
+            renderBoard();
+          }
+
+          if (hasNext && totalAdded < targetCount && !syncAbort) {
+            const delayMs = source === 'jikan' ? 1050 : (page % 5 === 0 ? 1800 : 450);
+            await new Promise((r) => setTimeout(r, delayMs));
+          }
         }
-        status.textContent = syncAbort ? `Gestoppt (${loaded} neu geladen).` : `Fertig (${loaded} neu geladen).`;
-        showToast(`${loaded} Einträge geladen.`);
+        showToast(syncAbort ? `Sync gestoppt (${totalAdded} geladen).` : `Sync fertig! ${totalAdded} Einträge geladen.`);
       } catch (err) {
-        status.textContent = `Fehler: ${err.message}`;
-        showToast(`Sync-Fehler: ${err.message}`, true);
+        console.error(err);
+        showToast('Sync-Fehler: ' + (err.message || 'Unbekannt'), true);
       } finally {
-        startBtn.disabled = false;
-        stopBtn.classList.add('hidden');
+        if (startBtn) startBtn.disabled = false;
+        if (stopBtn) stopBtn.classList.add('hidden');
+        if (statusEl) statusEl.textContent = syncAbort ? 'Gestoppt' : 'Bereit';
+        saveState();
+        renderBoard();
       }
     }
 
@@ -1532,9 +1530,10 @@
         showToast('Duell-Punkte zurückgesetzt.');
       });
       on('duelApplyBtn', 'click', applyDuelScoresToTiers);
-
       on('closeTierEditBtn', 'click', closeTierEditModal);
-      on('deleteTierBtn', 'click', () => { if (editingTierKey) deleteTierRow(editingTierKey); });
+      on('deleteTierBtn', 'click', () => {
+        if (editingTierKey) deleteTierRow(editingTierKey);
+      });
       on('resetTierStyleBtn', 'click', () => {
         if (!editingTierKey) return;
         if (state.tierMeta) delete state.tierMeta[editingTierKey];
@@ -1544,16 +1543,14 @@
       });
       on('saveTierEditBtn', 'click', () => {
         if (!editingTierKey) return;
+        const label = document.getElementById('tierLabelInput').value.trim() || editingTierKey;
+        const color = document.getElementById('tierColorInput').value || '#38bdf8';
         state.tierMeta = state.tierMeta || {};
-        state.tierMeta[editingTierKey] = {
-          label: document.getElementById('tierLabelInput').value.trim() || editingTierKey,
-          color: document.getElementById('tierColorInput').value || '#38bdf8'
-        };
+        state.tierMeta[editingTierKey] = { label, color };
         saveState();
         closeTierEditModal();
         renderBoard();
       });
-
       on('closeMoveModalBtn', 'click', closeMoveModal);
       on('moveToPoolBtn', 'click', () => {
         if (!activeModalAnimeId) return;
