@@ -445,6 +445,15 @@
 
       <!-- Visuelle Themen-Auswahl -->
       <div id="themeSelectorGrid" class="theme-grid"></div>
+      <div id="characterSubFilter" class="hidden flex-wrap items-center gap-2 pt-1">
+        <span class="text-[11px] font-semibold text-slate-400 mr-1">Filter:</span>
+        <button type="button" data-char-sub="all" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Alle</button>
+        <button type="button" data-char-sub="main" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Main Character</button>
+        <button type="button" data-char-sub="supporting" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Nebencharakter</button>
+        <button type="button" data-char-sub="male" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Männlich</button>
+        <button type="button" data-char-sub="female" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Weiblich</button>
+        <button type="button" data-char-sub="waifu" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Waifu</button>
+      </div>
       <select id="themeSelect" class="hidden">
         <option value="anime">Anime</option>
         <option value="characters">Anime-Charaktere</option>
@@ -643,6 +652,7 @@
       return {
         title: 'CAP Studios Tier List',
         theme: 'anime',
+        charSubFilter: 'all',
         tierOrder: [...DEFAULT_TIERS],
         tierMeta: {},
         tiers: { S: [], A: [], B: [], C: [], D: [] },
@@ -786,6 +796,23 @@
         const usesAnimeApi = activeTheme === 'anime' || activeTheme === 'characters' || activeTheme === 'openings';
         sourceEl.classList.toggle('hidden', !usesAnimeApi);
       }
+
+      // Unterauswahl für Charaktere ein-/ausblenden
+      const subBar = document.getElementById('characterSubFilter');
+      if (subBar) {
+        const isChars = activeTheme === 'characters';
+        subBar.classList.toggle('hidden', !isChars);
+        subBar.classList.toggle('flex', isChars);
+        const activeSub = state.charSubFilter || 'all';
+        subBar.querySelectorAll('[data-char-sub]').forEach((btn) => {
+          const isSelected = btn.dataset.charSub === activeSub;
+          btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            isSelected
+              ? 'bg-sky-500/25 border-sky-400 text-sky-200 shadow-sm shadow-sky-500/25'
+              : 'bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-slate-300'
+          }`;
+        });
+      }
     }
 
     function renderBoard() {
@@ -814,10 +841,20 @@
 
       const query = (document.getElementById('poolSearchInput').value || '').trim().toLowerCase();
       const activeTheme = state.theme || 'anime';
+      const charSub = state.charSubFilter || 'all';
       const poolIds = state.unplaced.filter((id) => {
         const item = state.animeMap[id];
         if (!item) return false;
         if ((item.theme || 'anime') !== activeTheme) return false;
+        if (activeTheme === 'characters' && charSub !== 'all') {
+          const g = String(item.gender || '').toLowerCase();
+          const r = String(item.role || '').toUpperCase();
+          if (charSub === 'main' && r && r !== 'MAIN') return false;
+          if (charSub === 'supporting' && r && r !== 'SUPPORTING') return false;
+          if (charSub === 'male' && g !== 'male') return false;
+          if (charSub === 'female' && g !== 'female') return false;
+          if (charSub === 'waifu' && !(g === 'female' || item.favorite)) return false;
+        }
         if (query && !(item.title || '').toLowerCase().includes(query)) return false;
         return true;
       });
@@ -1185,7 +1222,7 @@
 
     async function fetchAniListPage(page, theme) {
       const query = theme === 'characters'
-        ? `query ($page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage } characters(sort: FAVOURITES_DESC) { id name { full } image { large } } } }`
+        ? `query ($page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage } characters(sort: FAVOURITES_DESC) { id name { full } gender image { large } media(page: 1, perPage: 1, sort: POPULARITY_DESC) { edges { characterRole } } } } }`
         : `query ($page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage } media(type: ANIME, sort: POPULARITY_DESC) { id title { romaji english } coverImage { large } } } }`;
       const res = await fetch('https://graphql.anilist.co', {
         method: 'POST',
@@ -1196,7 +1233,14 @@
       const json = await res.json();
       const pageData = json.data.Page;
       const items = theme === 'characters'
-        ? pageData.characters.map((c) => ({ id: `al_c_${c.id}`, title: c.name.full, cover: c.image?.large || '', theme: 'characters' }))
+        ? pageData.characters.map((c) => ({
+            id: `al_c_${c.id}`,
+            title: c.name.full,
+            cover: c.image?.large || '',
+            theme: 'characters',
+            gender: c.gender || '',
+            role: c.media?.edges?.[0]?.characterRole || ''
+          }))
         : pageData.media.map((m) => ({ id: `al_a_${m.id}`, title: m.title.english || m.title.romaji, cover: m.coverImage?.large || '', theme: 'anime' }));
       return { items, hasNext: pageData.pageInfo.hasNextPage };
     }
@@ -1452,6 +1496,13 @@
         state.theme = e.target.value;
         saveState();
         renderBoard();
+      });
+      document.querySelectorAll('[data-char-sub]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.charSubFilter = btn.dataset.charSub;
+          saveState();
+          renderBoard();
+        });
       });
       on('syncCountSelect', 'change', (e) => {
         document.getElementById('customCountInput').classList.toggle('hidden', e.target.value !== 'custom');
