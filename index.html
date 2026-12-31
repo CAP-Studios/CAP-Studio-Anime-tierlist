@@ -424,6 +424,10 @@
 
     <!-- Tier List Board -->
     <section id="tierBoardSection" class="glass-panel rounded-3xl p-3 sm:p-4 space-y-2">
+      <div class="flex items-center justify-between gap-2 pb-1">
+        <h2 class="text-sm font-bold text-white">Tier List</h2>
+        <button id="resetTiersBtn" class="px-3 py-1.5 rounded-xl bg-orange-950/60 hover:bg-orange-900/80 border border-orange-500/30 text-orange-200 text-xs font-semibold transition">Tier List leeren</button>
+      </div>
       <div id="fullscreenTopBar" class="hidden items-center justify-between px-3 py-1 bg-[#050811] border-b border-white/10 shrink-0">
         <span id="fullscreenTitle" class="text-xs font-bold text-[#7dd3fc] truncate">CAP Studios Tier List</span>
         <div class="flex items-center gap-2">
@@ -510,6 +514,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <input id="poolSearchInput" type="text" placeholder="Suchen..."
             class="px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-xs sm:text-sm text-white w-48 sm:w-64" />
+          <button id="resetPoolBtn" class="px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/30 text-rose-200 text-xs font-semibold transition">Pool leeren</button>
           <button id="openCustomAddBtn" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold">+ Eigener Eintrag</button>
         </div>
       </div>
@@ -1750,6 +1755,54 @@
         saveState();
         renderBoard();
         showToast('Alles wurde zurückgesetzt.');
+      });
+      on('resetTiersBtn', 'click', () => {
+        let moved = 0;
+        getActiveTiers().forEach((t) => {
+          (state.tiers[t] || []).forEach((id) => {
+            if (state.animeMap[id]) {
+              state.animeMap[id].pinned = false;
+              if (!state.unplaced.includes(id)) state.unplaced.push(id);
+              moved++;
+            }
+          });
+          state.tiers[t] = [];
+        });
+        saveState();
+        renderBoard();
+        showToast(moved ? `Tier List geleert (${moved} zurück im Pool).` : 'Die Tier List ist bereits leer.');
+      });
+      on('resetPoolBtn', 'click', () => {
+        const activeTheme = state.theme || 'anime';
+        const placedIds = new Set();
+        getActiveTiers().forEach((t) => {
+          (state.tiers[t] || []).forEach((id) => placedIds.add(id));
+        });
+
+        let removed = 0;
+        const remaining = [];
+        state.unplaced.forEach((id) => {
+          const item = state.animeMap[id];
+          if (!item) return;
+          if ((item.theme || 'anime') === activeTheme) {
+            if (!placedIds.has(id)) {
+              delete state.animeMap[id];
+              if (state.duelScores && state.duelScores[id]) delete state.duelScores[id];
+            }
+            removed++;
+          } else {
+            remaining.push(id);
+          }
+        });
+        state.unplaced = remaining;
+        if (state.syncPages) {
+          Object.keys(state.syncPages).forEach((k) => {
+            if (k.startsWith(activeTheme + '_')) delete state.syncPages[k];
+          });
+        }
+        saveState();
+        renderBoard();
+        showToast(removed ? `${removed} Einträge aus dem Pool gelöscht.` : 'Der Pool ist bereits leer.');
       });
 
       document.addEventListener('keydown', (e) => {
