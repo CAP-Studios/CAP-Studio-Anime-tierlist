@@ -514,6 +514,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <input id="poolSearchInput" type="text" placeholder="Suchen..."
             class="px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-xs sm:text-sm text-white w-48 sm:w-64" />
+          <button id="shuffleAllBtn" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-xs font-semibold transition">Alles mischen</button>
           <button id="resetPoolBtn" class="px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/30 text-rose-200 text-xs font-semibold transition">Pool leeren</button>
           <button id="openCustomAddBtn" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold">+ Eigener Eintrag</button>
         </div>
@@ -737,6 +738,54 @@
       toastTimer = setTimeout(() => {
         el.classList.add('hidden');
       }, 2800);
+    }
+
+    function toggleFullscreen(forceExit = false) {
+      const shouldEnter = forceExit ? false : !document.body.classList.contains('tier-fullscreen');
+      document.body.classList.toggle('tier-fullscreen', shouldEnter);
+
+      if (shouldEnter && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!shouldEnter && document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      showToast(shouldEnter ? 'Vollbild aktiviert (ESC zum Beenden).' : 'Vollbild beendet.');
+    }
+
+    function shuffleArray(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function shuffleEverything() {
+      const activeTheme = state.theme || 'anime';
+
+      // Pool des aktiven Themas durchmischen (andere Themen bleiben an ihrer Position)
+      const themePoolIds = shuffleArray(
+        state.unplaced.filter((id) => (state.animeMap[id]?.theme || 'anime') === activeTheme)
+      );
+      let poolIdx = 0;
+      state.unplaced = state.unplaced.map((id) => {
+        if ((state.animeMap[id]?.theme || 'anime') === activeTheme) {
+          return themePoolIds[poolIdx++];
+        }
+        return id;
+      });
+
+      // Alle Tier-Reihen durchmischen
+      getActiveTiers().forEach((tierKey) => {
+        if (Array.isArray(state.tiers[tierKey]) && state.tiers[tierKey].length > 1) {
+          state.tiers[tierKey] = shuffleArray(state.tiers[tierKey]);
+        }
+      });
+
+      saveState();
+      renderBoard();
+      showToast('Pool und Tier List wurden gemischt.');
     }
 
     function renderAnimeCard(item) {
@@ -1599,6 +1648,7 @@
         document.getElementById('customCountInput').classList.toggle('hidden', e.target.value !== 'custom');
       });
       on('poolSearchInput', 'input', renderBoard);
+      on('shuffleAllBtn', 'click', shuffleEverything);
       on('startSyncBtn', 'click', runSync);
       on('stopSyncBtn', 'click', () => { syncAbort = true; });
       on('fullscreenTierBtn', 'click', () => toggleFullscreen(false));
