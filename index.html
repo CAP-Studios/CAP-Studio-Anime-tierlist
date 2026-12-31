@@ -856,39 +856,6 @@
       renderBoard();
       showToast('Pool und Tier List wurden zeilenübergreifend gemischt.');
     }
-      });
-
-      saveState();
-      renderBoard();
-      showToast(shuffledRows ? 'Tier List wurde gemischt.' : 'Zu wenige Einträge in der Tier List zum Mischen.', !shuffledRows);
-    }
-
-    function shuffleEverything() {
-      const activeTheme = state.theme || 'anime';
-
-      // Pool des aktiven Themas durchmischen (andere Themen bleiben an ihrer Position)
-      const themePoolIds = shuffleArray(
-        state.unplaced.filter((id) => (state.animeMap[id]?.theme || 'anime') === activeTheme)
-      );
-      let poolIdx = 0;
-      state.unplaced = state.unplaced.map((id) => {
-        if ((state.animeMap[id]?.theme || 'anime') === activeTheme) {
-          return themePoolIds[poolIdx++];
-        }
-        return id;
-      });
-
-      // Alle Tier-Reihen durchmischen
-      getActiveTiers().forEach((tierKey) => {
-        if (Array.isArray(state.tiers[tierKey]) && state.tiers[tierKey].length > 1) {
-          state.tiers[tierKey] = shuffleArray(state.tiers[tierKey]);
-        }
-      });
-
-      saveState();
-      renderBoard();
-      showToast('Pool und Tier List wurden gemischt.');
-    }
 
     function renderAnimeCard(item) {
       if (!item) return '';
