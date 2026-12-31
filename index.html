@@ -426,7 +426,10 @@
     <section id="tierBoardSection" class="glass-panel rounded-3xl p-3 sm:p-4 space-y-2">
       <div class="flex items-center justify-between gap-2 pb-1">
         <h2 class="text-sm font-bold text-white">Tier List</h2>
-        <button id="resetTiersBtn" class="px-3 py-1.5 rounded-xl bg-orange-950/60 hover:bg-orange-900/80 border border-orange-500/30 text-orange-200 text-xs font-semibold transition">Tier List leeren</button>
+        <div class="flex items-center gap-2">
+          <button id="shuffleTiersBtn" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-xs font-semibold transition">Tier List mischen</button>
+          <button id="resetTiersBtn" class="px-3 py-1.5 rounded-xl bg-orange-950/60 hover:bg-orange-900/80 border border-orange-500/30 text-orange-200 text-xs font-semibold transition">Tier List leeren</button>
+        </div>
       </div>
       <div id="fullscreenTopBar" class="hidden items-center justify-between px-3 py-1 bg-[#050811] border-b border-white/10 shrink-0">
         <span id="fullscreenTitle" class="text-xs font-bold text-[#7dd3fc] truncate">CAP Studios Tier List</span>
@@ -759,6 +762,20 @@
         [arr[i], arr[j]] = [arr[j], arr[i]];
       }
       return arr;
+    }
+
+    function shuffleTiersOnly() {
+      let shuffledRows = 0;
+      getActiveTiers().forEach((tierKey) => {
+        if (Array.isArray(state.tiers[tierKey]) && state.tiers[tierKey].length > 1) {
+          state.tiers[tierKey] = shuffleArray(state.tiers[tierKey]);
+          shuffledRows++;
+        }
+      });
+
+      saveState();
+      renderBoard();
+      showToast(shuffledRows ? 'Tier List wurde gemischt.' : 'Zu wenige Einträge in der Tier List zum Mischen.', !shuffledRows);
     }
 
     function shuffleEverything() {
@@ -1648,6 +1665,7 @@
         document.getElementById('customCountInput').classList.toggle('hidden', e.target.value !== 'custom');
       });
       on('poolSearchInput', 'input', renderBoard);
+      on('shuffleTiersBtn', 'click', shuffleTiersOnly);
       on('shuffleAllBtn', 'click', shuffleEverything);
       on('startSyncBtn', 'click', runSync);
       on('stopSyncBtn', 'click', () => { syncAbort = true; });
